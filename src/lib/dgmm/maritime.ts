@@ -294,6 +294,14 @@ export const TEXTES: TexteReglementaire[] = [
     resume:
       "Conditions d'emploi des marins, rapatriement garanti, protection de la santé et couverture médicale à bord.",
   },
+  {
+    id: "REG-OMS-RSI",
+    titre: "Règlement sanitaire international (RSI 2005)",
+    reference: "OMS — articles 28 et 37, annexes 3 et 8",
+    categorie: "Santé & Aptitude",
+    resume:
+      "Libre pratique des navires à l'arrivée, déclaration maritime de santé signée par le commandant et certificats de contrôle sanitaire (SSCEC / SSCC) valables six mois.",
+  },
 ];
 
 export interface AvisNavigateurs {

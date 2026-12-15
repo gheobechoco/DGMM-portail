@@ -94,6 +94,11 @@ export const GLOSSAIRE = {
     texte:
       "Questionnaire signé par le commandant à chaque escale : il déclare s'il y a eu à bord des malades, des décès ou des cas suspects de maladie contagieuse. Elle n'a pas de durée de validité, elle accompagne chaque voyage.",
   },
+  librePratique: {
+    titre: "Libre pratique (free pratique)",
+    texte:
+      "Autorisation sanitaire donnée à un navire venant de l'étranger d'entrer au port, de débarquer son équipage et de commencer ses opérations (Règlement sanitaire international, art. 28). Elle est accordée par radio, sans visite, si la déclaration maritime de santé ne signale rien et que le certificat de contrôle sanitaire est valide ; sinon, le service de santé monte à bord avant toute opération.",
+  },
   cem: {
     titre: "Contrat d'engagement maritime (CEM)",
     texte:

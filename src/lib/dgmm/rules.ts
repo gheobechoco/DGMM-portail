@@ -33,7 +33,9 @@ export type Permission =
   | "navires.viser"
   | "medecins"
   | "medecins.instruire"
-  | "medecins.assermenter";
+  | "medecins.assermenter"
+  | "libre_pratique"
+  | "libre_pratique.decider";
 
 /**
  * Matrice des droits (RBAC) :
@@ -43,6 +45,8 @@ export type Permission =
  *   impression des certificats.
  * - Gestionnaire médical : tableau de bord santé, fiches en lecture seule, saisie des visites (sans signature),
  *   impression des certificats.
+ * - Libre pratique : décidée par le médecin du service de santé des gens de mer ; consultée par le
+ *   gestionnaire médical, le Directeur des Gens de Mer et l'inspecteur de la sécurité des navires.
  */
 const PERMISSIONS: Record<Role, Permission[]> = {
   directeur_gm: [
@@ -63,6 +67,7 @@ const PERMISSIONS: Record<Role, Permission[]> = {
     "navires.viser",
     "medecins",
     "medecins.assermenter",
+    "libre_pratique",
   ],
   rh_marine: [
     "dashboard",
@@ -86,6 +91,8 @@ const PERMISSIONS: Record<Role, Permission[]> = {
     "visites.saisir",
     "visites.signer",
     "certificats.imprimer",
+    "libre_pratique",
+    "libre_pratique.decider",
   ],
   gestionnaire_medical: [
     "dashboard",
@@ -93,13 +100,14 @@ const PERMISSIONS: Record<Role, Permission[]> = {
     "visites",
     "visites.saisir",
     "certificats.imprimer",
+    "libre_pratique",
   ],
   // Administrateur système : supervision et réglages, sans acte métier (ni visa, ni signature).
   admin_systeme: ["dashboard", "marins", "visites", "roles.lecture", "systeme", "navires"],
   // Inspecteur de la sécurité des navires (seul inspecteur du portail) : inspection à bord et
   // scellement des certificats (le navire ne passe au vert qu'après le visa du RH), validation
   // des contrats d'engagement, traitement des alertes des marins (inspection d'urgence, clôture).
-  inspecteur_securite: ["marins", "navires", "navires.inspection", "roles.lecture", "contrats", "contrats.valider", "alertes", "alertes.traiter"],
+  inspecteur_securite: ["marins", "navires", "navires.inspection", "roles.lecture", "contrats", "contrats.valider", "alertes", "alertes.traiter", "libre_pratique"],
 };
 
 /** Profil de tableau de bord : pilotage administratif ou santé. */

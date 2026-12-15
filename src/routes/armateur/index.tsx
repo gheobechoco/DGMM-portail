@@ -37,6 +37,8 @@ import { StatusPill } from "@/components/dgmm/Brand";
 import { MarinPhoto } from "@/components/dgmm/MarinBits";
 import { RoleCard, aptitudeAu } from "@/components/dgmm/RoleCard";
 import { ArmateurOutils } from "@/components/dgmm/ArmateurOutils";
+import { LibrePratiqueArmateur } from "@/components/dgmm/LibrePratiqueArmateur";
+import { useLibrePratique } from "@/lib/dgmm/librePratique";
 import { PastilleEtat } from "@/components/dgmm/NavireBits";
 import { ETAT_NAVIRE, etatNavire, idNavire, peutAppareiller, useInspections } from "@/lib/dgmm/navires";
 import { ConformityGauge } from "@/components/dgmm/ConformityGauge";
@@ -240,6 +242,7 @@ function Tableau({ a }: { a: ArmateurAccount }) {
   const securite = flotte.map((n) => ({ n, ...etatNavire(inspections, idNavire(n.imo, n.nom)) }));
   const aSignaler = securite.filter((x) => x.etat !== "autorise");
   const allRoles = useRoles();
+  const lpEnAttente = useLibrePratique().filter((d) => d.armateur === a.entreprise && d.statut === "visite_requise").length;
   const alertes = useMemo(() => {
     const ids = new Set([
       ...effectif.map((m) => m.id),
@@ -318,6 +321,10 @@ function Tableau({ a }: { a: ArmateurAccount }) {
             <TabsTrigger value="marins" className="gap-1.5 py-1.5">
               <Users className="size-4" /> Mes marins
               {nbAlertes > 0 && <span className="rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">{nbAlertes}</span>}
+            </TabsTrigger>
+            <TabsTrigger value="libre-pratique" className="gap-1.5 py-1.5">
+              <Anchor className="size-4" /> Libre pratique
+              {lpEnAttente > 0 && <span className="rounded-full bg-warning px-1.5 text-[10px] font-bold text-warning-foreground">{lpEnAttente}</span>}
             </TabsTrigger>
             <TabsTrigger value="stats" className="gap-1.5 py-1.5"><ChartNoAxesCombined className="size-4" /> Statistiques</TabsTrigger>
             <TabsTrigger value="demarches" className="gap-1.5 py-1.5"><ClipboardList className="size-4" /> Démarches</TabsTrigger>
@@ -526,6 +533,10 @@ function Tableau({ a }: { a: ArmateurAccount }) {
             </div>
           </Panel>
           <TableauArmateur entreprise={a.entreprise} />
+        </TabsContent>
+
+        <TabsContent value="libre-pratique" className="mt-0">
+          <LibrePratiqueArmateur a={a} flotte={flotte} />
         </TabsContent>
 
         <TabsContent value="demarches" className="mt-0">

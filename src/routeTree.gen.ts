@@ -22,6 +22,7 @@ import { Route as EspaceAuditRouteImport } from './routes/espace/audit'
 import { Route as EspaceContratsRouteImport } from './routes/espace/contrats'
 import { Route as EspaceDemandesRouteImport } from './routes/espace/demandes'
 import { Route as EspaceEquipagesRouteImport } from './routes/espace/equipages'
+import { Route as EspaceLibrePratiqueRouteImport } from './routes/espace/libre-pratique'
 import { Route as EspaceMedecinsRouteImport } from './routes/espace/medecins'
 import { Route as EspaceNaviresRouteImport } from './routes/espace/navires'
 import { Route as EspaceStatistiquesRouteImport } from './routes/espace/statistiques'
@@ -112,6 +113,11 @@ const EspaceDemandesRoute = EspaceDemandesRouteImport.update({
 const EspaceEquipagesRoute = EspaceEquipagesRouteImport.update({
   id: '/equipages',
   path: '/equipages',
+  getParentRoute: () => EspaceRoute,
+} as any)
+const EspaceLibrePratiqueRoute = EspaceLibrePratiqueRouteImport.update({
+  id: '/libre-pratique',
+  path: '/libre-pratique',
   getParentRoute: () => EspaceRoute,
 } as any)
 const EspaceMedecinsRoute = EspaceMedecinsRouteImport.update({
@@ -257,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/espace/contrats': typeof EspaceContratsRoute
   '/espace/demandes': typeof EspaceDemandesRoute
   '/espace/equipages': typeof EspaceEquipagesRoute
+  '/espace/libre-pratique': typeof EspaceLibrePratiqueRoute
   '/espace/medecins': typeof EspaceMedecinsRoute
   '/espace/navires': typeof EspaceNaviresRoute
   '/espace/statistiques': typeof EspaceStatistiquesRoute
@@ -297,6 +304,7 @@ export interface FileRoutesByTo {
   '/espace/contrats': typeof EspaceContratsRoute
   '/espace/demandes': typeof EspaceDemandesRoute
   '/espace/equipages': typeof EspaceEquipagesRoute
+  '/espace/libre-pratique': typeof EspaceLibrePratiqueRoute
   '/espace/medecins': typeof EspaceMedecinsRoute
   '/espace/navires': typeof EspaceNaviresRoute
   '/espace/statistiques': typeof EspaceStatistiquesRoute
@@ -339,6 +347,7 @@ export interface FileRoutesById {
   '/espace/contrats': typeof EspaceContratsRoute
   '/espace/demandes': typeof EspaceDemandesRoute
   '/espace/equipages': typeof EspaceEquipagesRoute
+  '/espace/libre-pratique': typeof EspaceLibrePratiqueRoute
   '/espace/medecins': typeof EspaceMedecinsRoute
   '/espace/navires': typeof EspaceNaviresRoute
   '/espace/statistiques': typeof EspaceStatistiquesRoute
@@ -382,6 +391,7 @@ export interface FileRouteTypes {
     | '/espace/contrats'
     | '/espace/demandes'
     | '/espace/equipages'
+    | '/espace/libre-pratique'
     | '/espace/medecins'
     | '/espace/navires'
     | '/espace/statistiques'
@@ -422,6 +432,7 @@ export interface FileRouteTypes {
     | '/espace/contrats'
     | '/espace/demandes'
     | '/espace/equipages'
+    | '/espace/libre-pratique'
     | '/espace/medecins'
     | '/espace/navires'
     | '/espace/statistiques'
@@ -463,6 +474,7 @@ export interface FileRouteTypes {
     | '/espace/contrats'
     | '/espace/demandes'
     | '/espace/equipages'
+    | '/espace/libre-pratique'
     | '/espace/medecins'
     | '/espace/navires'
     | '/espace/statistiques'
@@ -606,6 +618,13 @@ declare module '@tanstack/react-router' {
       path: '/equipages'
       fullPath: '/espace/equipages'
       preLoaderRoute: typeof EspaceEquipagesRouteImport
+      parentRoute: typeof EspaceRoute
+    }
+    '/espace/libre-pratique': {
+      id: '/espace/libre-pratique'
+      path: '/libre-pratique'
+      fullPath: '/espace/libre-pratique'
+      preLoaderRoute: typeof EspaceLibrePratiqueRouteImport
       parentRoute: typeof EspaceRoute
     }
     '/espace/medecins': {
@@ -799,6 +818,7 @@ interface EspaceRouteChildren {
   EspaceContratsRoute: typeof EspaceContratsRoute
   EspaceDemandesRoute: typeof EspaceDemandesRoute
   EspaceEquipagesRoute: typeof EspaceEquipagesRoute
+  EspaceLibrePratiqueRoute: typeof EspaceLibrePratiqueRoute
   EspaceMedecinsRoute: typeof EspaceMedecinsRoute
   EspaceNaviresRoute: typeof EspaceNaviresRoute
   EspaceStatistiquesRoute: typeof EspaceStatistiquesRoute
@@ -822,6 +842,7 @@ const EspaceRouteChildren: EspaceRouteChildren = {
   EspaceContratsRoute: EspaceContratsRoute,
   EspaceDemandesRoute: EspaceDemandesRoute,
   EspaceEquipagesRoute: EspaceEquipagesRoute,
+  EspaceLibrePratiqueRoute: EspaceLibrePratiqueRoute,
   EspaceMedecinsRoute: EspaceMedecinsRoute,
   EspaceNaviresRoute: EspaceNaviresRoute,
   EspaceStatistiquesRoute: EspaceStatistiquesRoute,
