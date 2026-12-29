@@ -25,14 +25,7 @@ import {
 import { toast } from "sonner";
 import { PublicShell } from "@/components/dgmm/PublicShell";
 import { EcranConnexion } from "@/components/dgmm/Accueil";
-import {
-  EmptyState,
-  Field,
-  Panel,
-  StatCard,
-  inputClass,
-  selectClass,
-} from "@/components/dgmm/Page";
+import { EmptyState, Field, Panel, inputClass, selectClass } from "@/components/dgmm/Page";
 import { StatusPill } from "@/components/dgmm/Brand";
 import { MarinPhoto } from "@/components/dgmm/MarinBits";
 import { RoleCard, aptitudeAu } from "@/components/dgmm/RoleCard";
@@ -42,10 +35,11 @@ import { useLibrePratique } from "@/lib/dgmm/librePratique";
 import { PastilleEtat } from "@/components/dgmm/NavireBits";
 import { ETAT_NAVIRE, etatNavire, idNavire, peutAppareiller, useInspections } from "@/lib/dgmm/navires";
 import { ConformityGauge } from "@/components/dgmm/ConformityGauge";
-import { CircularGauge, CountUp } from "@/components/dgmm/Anim";
+import { CountUp } from "@/components/dgmm/Anim";
 import { Aide } from "@/components/dgmm/Aide";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ArmateurShell } from "@/components/dgmm/ArmateurShell";
 import {
   ARMATEUR_ACCOUNTS,
   armateurSession,
@@ -72,7 +66,6 @@ import {
   soumettreDebarquementLot,
 } from "@/lib/dgmm/store";
 import { cn } from "@/lib/utils";
-import { SectionStatistiques, TableauArmateur } from "@/components/dgmm/Statistiques";
 
 export const Route = createFileRoute("/armateur/")({
   ssr: false,
@@ -94,18 +87,9 @@ function EspaceArmateur() {
   const a = useArmateur();
   if (!a) return <ConnexionArmateur />;
   return (
-    <PublicShell
-      titre="Espace Armateurs"
-      utilisateur={
-        <>
-          <div className="font-semibold">{a.entreprise}</div>
-          <div className="text-primary-foreground/70">{a.contact}</div>
-        </>
-      }
-      onLogout={() => armateurSession.write(null)}
-    >
+    <ArmateurShell armateur={a} onLogout={() => armateurSession.write(null)}>
       <Tableau a={a} />
-    </PublicShell>
+    </ArmateurShell>
   );
 }
 
@@ -233,10 +217,6 @@ function Tableau({ a }: { a: ArmateurAccount }) {
   const flotte = getArmateur(a.entreprise)?.navires ?? a.navires ?? [];
   const effectif = marins.filter((m) => m.entreprise === a.entreprise);
   const today = new Date().toISOString().slice(0, 10);
-  const conformes = effectif.filter((m) => {
-    const s = aptitudeAu(m, visites, today).st;
-    return s === "valide" || s === "expire_bientot";
-  }).length;
   const [edit, setEdit] = useState<RoleEquipage | "new" | null>(null);
   const inspections = useInspections();
   const securite = flotte.map((n) => ({ n, ...etatNavire(inspections, idNavire(n.imo, n.nom)) }));

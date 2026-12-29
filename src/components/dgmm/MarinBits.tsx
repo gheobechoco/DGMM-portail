@@ -84,7 +84,7 @@ export function StatutStepper({ m, examenRealise }: { m: Marin; examenRealise: b
             ? "bloque"
             : "afaire",
     },
-    { label: "Fascicule émis", s: m.livret ? "fait" : "afaire" },
+    { label: "Livret maritime émis", s: m.livret ? "fait" : "afaire" },
   ];
   const first = steps.findIndex((x) => x.s !== "fait");
   if (first >= 0 && steps[first]!.s === "afaire") steps[first]!.s = "encours";

@@ -134,6 +134,7 @@ function Demandes({ session }: { session: Account }) {
         title="Pré-inscriptions en ligne"
         stats={<LienStatistiques theme="preinscriptions" texte="Demandes reçues, converties et classées, par station" />}
         subtitle="Demandes déposées par les futurs marins. Recevez la personne à la station, puis créez son dossier à partir de la demande."
+        subtitle="Une pré-inscription est une demande initiale déposée en ligne. L’agent DGMM vérifie les informations auprès du futur marin, contrôle les pièces originales à la station, puis crée son dossier officiel."
         actions={
           <Link
             to="/inscription/marin"
@@ -143,6 +144,46 @@ function Demandes({ session }: { session: Account }) {
           </Link>
         }
       />
+      <SectionStatistiques
+        titre="Statistiques des pré-inscriptions"
+        description="Répartition des demandes selon leur état de traitement."
+      >
+        <div className="grid grid-cols-3 gap-3">
+          <StatCard label="À recevoir" value={n("en_attente")} icon={Inbox} tone="warning" />
+          <StatCard label="Dossiers créés" value={n("convertie")} icon={UserPlus} tone="success" />
+          <StatCard label="Classées" value={n("classee")} icon={Archive} />
+        </div>
+      </SectionStatistiques>
+      <Panel
+        title="Que fait l'agent DGMM ?"
+        description="Le circuit officiel commence ici, à la station maritime."
+        className="mb-5"
+      >
+        <ol className="grid gap-3 md:grid-cols-3">
+          <li className="rounded-lg border p-4">
+            <div className="mb-1 font-semibold text-primary">1. Recevoir la demande</div>
+            <p className="text-sm text-muted-foreground">
+              Identifier le marin grâce au récépissé ou au QR code, puis comparer les informations
+              déclarées avec sa présence au guichet.
+            </p>
+          </li>
+          <li className="rounded-lg border p-4">
+            <div className="mb-1 font-semibold text-primary">2. Vérifier les originaux</div>
+            <p className="text-sm text-muted-foreground">
+              Contrôler la pièce d'identité, l'acte de naissance, le casier judiciaire, les titres
+              STCW, les photos et les coordonnées de la demande.
+            </p>
+          </li>
+          <li className="rounded-lg border p-4">
+            <div className="mb-1 font-semibold text-primary">3. Poursuivre ou classer</div>
+            <p className="text-sm text-muted-foreground">
+              Si les éléments sont recevables, créer le dossier officiel du marin. Sinon, classer la
+              demande avec un motif précis, par exemple un rendez-vous manqué ou des pièces
+              absentes.
+            </p>
+          </li>
+        </ol>
+      </Panel>
       <Panel
         title="Accès rapide — scanner un récépissé ou un NIP"
         description="Scannez le QR code du récépissé avec la caméra, utilisez un lecteur QR clavier ou saisissez le numéro. Le dossier correspondant s'ouvrira automatiquement."

@@ -309,14 +309,14 @@ function EtatSysteme() {
         lien: { cert: "expire" as const },
       },
       {
-        titre: "Fascicule délivré, certificat expiré",
+        titre: "Livret maritime délivré, certificat médical STCW expiré",
         detail: "Ces marins ne peuvent plus embarquer avant une nouvelle visite.",
         n: marins.filter((m) => m.livret && st(m.id) === "expire").length,
         lien: { cert: "expire" as const },
       },
       {
         titre: "Dossiers validés mais incomplets",
-        detail: "Description physique, photo, pièce d'identité ou signature manquante.",
+        detail: "Une pièce manque : description physique, photo, pièce d'identité ou signature.",
         n: marins.filter((m) => m.validationAdmin === "validee" && dossierIncomplet(m)).length,
         lien: { admin: "validee" as const },
       },

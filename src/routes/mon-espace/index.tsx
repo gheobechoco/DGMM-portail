@@ -107,7 +107,7 @@ function ConnexionMarin() {
     <EcranConnexion
       profil="marin"
       titre="Espace Marin"
-      accroche="Votre dossier, votre certificat d'aptitude, votre fascicule et vos jours en mer, au même endroit."
+      accroche="Votre dossier, votre certificat d'aptitude, votre livret maritime et vos jours en mer, au même endroit."
     >
       <div>
         <div>

@@ -58,7 +58,7 @@ const ETAPES = [
   },
   {
     icon: CheckCircle2,
-    titre: "Visa et fascicule",
+    titre: "Visa et livret maritime",
     texte: "Après validation du Directeur des Gens de Mer.",
   },
 ];

@@ -79,7 +79,7 @@ function CircuitDgmm() {
     "Visite médicale d'aptitude (Médecin des Gens de Mer, test d'Ishihara)",
     "Dépôt des pièces : acte de naissance, casier judiciaire, titres STCW, pièce d'identité",
     "Photo d'identité et signature du marin, recueillies par l'agent",
-    "Visa puis validation du Directeur des Gens de Mer → fascicule de marin",
+    "Visa puis validation du Directeur des Gens de Mer → livret maritime",
   ];
   return (
     <aside className="mb-6 rounded-lg border bg-muted/40 px-4 py-3 text-xs text-muted-foreground">

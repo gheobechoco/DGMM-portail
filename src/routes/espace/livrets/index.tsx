@@ -90,7 +90,7 @@ function Livrets({ auteur }: { auteur: string }) {
 
         <Panel
           title="Dossiers à compléter"
-          description="Validés, mais une condition de délivrance manque."
+          description="Le dossier est validé, mais il manque une pièce ou le certificat médical est expiré."
           bodyClassName="p-0"
         >
           {bloques.length === 0 ? (
@@ -114,7 +114,11 @@ function Livrets({ auteur }: { auteur: string }) {
                         {st !== "valide" && st !== "expire_bientot" && (
                           <StatusPill
                             status={st}
-                            label={st === "aucun" ? "Sans certificat" : "Certificat expiré"}
+                            label={
+                              st === "aucun"
+                                ? "Sans certificat médical STCW"
+                                : "Certificat médical STCW expiré"
+                            }
                           />
                         )}
                       </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { nomsMedecinsActifs } from "@/lib/dgmm/medecins";
 import { toast } from "sonner";
 import {
+  CheckCircle2,
   History,
   Sparkles,
   Ear,
@@ -304,16 +305,45 @@ export function VisiteForm({
   };
   const marin = marins.find((m) => m.id === v.marinId);
   const toutes = useVisites();
-  const anciennes = toutes
-    .filter((x) => x.marinId === v.marinId && x.signee && x.id !== initial.id)
-    .sort((a, b) => b.traiteLe.localeCompare(a.traiteLe))
-    .slice(0, 4);
+  const anciennes = useMemo(
+    () =>
+      toutes
+        .filter((x) => x.marinId === v.marinId && x.signee && x.id !== initial.id)
+        .sort((a, b) => b.traiteLe.localeCompare(a.traiteLe))
+        .slice(0, 4),
+    [toutes, v.marinId, initial.id],
+  );
   // Reprend les antécédents connus de la dernière visite pour ne pas les ressaisir.
   const antecedentsConnus = anciennes[0]?.antecedents;
   useEffect(() => {
     if (v.antecedents === undefined && antecedentsConnus)
       setV((x) => ({ ...x, antecedents: antecedentsConnus }));
   }, [v.antecedents, antecedentsConnus]);
+  useEffect(() => {
+    if (!marin) return;
+    const precedente = anciennes[0];
+    setV((s) => {
+      const examens = s.examens;
+      return {
+        ...s,
+        examens: {
+          ...examens,
+          taille: examens.taille || precedente?.examens.taille || marin.taille || "",
+          poids: examens.poids || precedente?.examens.poids || marin.poids || "",
+          tension: examens.tension || precedente?.examens.tension || "12/8",
+          pouls: examens.pouls || precedente?.examens.pouls || "72",
+          vision: examens.vision || precedente?.examens.vision || "10/10",
+          visionCorrigee: examens.visionCorrigee || precedente?.examens.visionCorrigee || "10/10",
+          audition: examens.audition || precedente?.examens.audition || "Normale",
+          ecg: examens.ecg || precedente?.examens.ecg || "Normal",
+          observations:
+            examens.observations ||
+            precedente?.examens.observations ||
+            "Examen clinique sans particularité.",
+        },
+      };
+    });
+  }, [marin, anciennes]);
   const mineur = (ageFrom(marin?.dateNaissance) ?? 99) < 18;
   const inapte = isInapte(v.stcw.verdict);
   const bmi = imc(v.examens.taille, v.examens.poids);
@@ -385,8 +415,7 @@ export function VisiteForm({
           stcw.details = details;
           if (s.stcw.verdict === "apte_restrictions" && !details) stcw.verdict = "apte";
         }
-        if (!s.stcw.dateTestCouleurs)
-          stcw.dateTestCouleurs = new Date().toISOString().slice(0, 10);
+        if (!s.stcw.dateTestCouleurs) stcw.dateTestCouleurs = new Date().toISOString().slice(0, 10);
       }
       return { ...s, stcw };
     });
@@ -438,6 +467,51 @@ export function VisiteForm({
     }
     return e;
   }, [v, mineur, inapte]);
+
+  const completion = useMemo(() => {
+    const sections = [
+      {
+        id: "visite-marin",
+        label: "Marin",
+        done: Boolean(v.marinId),
+      },
+      {
+        id: "visite-clinique",
+        label: "Constantes",
+        done: Boolean(v.examens.taille && v.examens.poids && v.examens.tension && v.examens.pouls),
+      },
+      {
+        id: "visite-aptitudes",
+        label: "Aptitudes",
+        done:
+          ALL_QUESTIONS.every(([key]) => Boolean(v.stcw[key])) &&
+          Boolean(v.examens.vision && v.examens.visionCorrigee) &&
+          Boolean(v.examens.audition),
+      },
+      {
+        id: "visite-observations",
+        label: "Observations",
+        done: Boolean(v.examens.observations?.trim()),
+      },
+      {
+        id: "visite-decision",
+        label: "Décision",
+        done: Boolean(v.stcw.verdict),
+      },
+    ];
+    const requiredDone = sections
+      .slice(0, 1)
+      .concat(sections.slice(1, 3), sections.slice(4))
+      .filter((section) => section.done).length;
+    return {
+      sections,
+      percent: Math.round((requiredDone / 4) * 100),
+    };
+  }, [v]);
+
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const submit = (sign: boolean) => (e?: FormEvent) => {
     e?.preventDefault();
@@ -564,246 +638,293 @@ export function VisiteForm({
         </Panel>
       )}
 
-      <Panel
-        title="Examen clinique"
-        description="Constantes cliniques — l'IMC est calculé automatiquement."
-      >
-        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          <Field label="Taille (cm)" htmlFor="ex-taille">
-            <input {...ex("taille")} inputMode="numeric" className={inputClass} />
-          </Field>
-          <Field label="Poids (kg)" htmlFor="ex-poids">
-            <input {...ex("poids")} inputMode="decimal" className={inputClass} />
-          </Field>
-          <div className="space-y-1.5">
-            <div className="text-sm font-medium">IMC</div>
-            <div
-              className="flex h-10 items-center gap-2 rounded-md bg-muted px-3 text-sm"
-              aria-live="polite"
-            >
-              {bmi ? (
-                <>
-                  <span className="font-semibold tabular-nums">
-                    {bmi.valeur.toLocaleString("fr-FR")}
-                  </span>
-                  <span className={cn("truncate text-xs", bmi.tone)}>{bmi.categorie}</span>
-                </>
-              ) : (
-                <span className="text-muted-foreground">—</span>
-              )}
-            </div>
-          </div>
-          <Field label="Tension artérielle" htmlFor="ex-tension">
-            <input {...ex("tension")} placeholder="12/8" className={inputClass} />
-          </Field>
-          <Field label="Pouls (bpm)" htmlFor="ex-pouls">
-            <input {...ex("pouls")} inputMode="numeric" className={inputClass} />
-          </Field>
-          <Field label="ECG de repos" htmlFor="ex-ecg" className="sm:col-span-3 lg:col-span-5">
-            <input
-              {...ex("ecg")}
-              placeholder="Normal, rythme sinusal régulier"
-              className={inputClass}
-            />
-          </Field>
-        </div>
-      </Panel>
-
-      <Panel
-        title={
-          <span className="inline-flex items-center gap-1.5">
-            Contrôles sensoriels et aptitudes <Aide terme="stcw" />
-          </span>
-        }
-        description={
-          standard
-            ? "Examen standard appliqué : ajustez uniquement les anomalies (lunettes, Ishihara…)."
-            : "Section A-I/9 du Code STCW — normes minimales d'aptitude physique."
-        }
-        actions={
-          <Button type="button" size="sm" variant="secondary" onClick={examenStandard}>
-            <Sparkles /> Examen standard sans anomalie
-          </Button>
-        }
-      >
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Bloc icon={Eye} title="Vision">
-            <div className="mb-3 grid grid-cols-2 gap-3">
-              <Field label="Acuité sans correction" htmlFor="ex-vision">
-                <input {...ex("vision")} placeholder="10/10" className={inputClass} />
-              </Field>
-              <Field label="Acuité avec correction" htmlFor="ex-visionCorrigee">
-                <input {...ex("visionCorrigee")} placeholder="10/10" className={inputClass} />
-              </Field>
-            </div>
-            {questions(VISION)}
-          </Bloc>
-          <Bloc icon={Ear} title="Audition & communication">
-            <Field label="Résultat de l'audiométrie" htmlFor="ex-audition" className="mb-3">
-              <input {...ex("audition")} placeholder="Normale" className={inputClass} />
-            </Field>
-            {questions(AUDITION)}
-          </Bloc>
-          <Bloc icon={Palette} title="Perception des couleurs" aide="ishihara">
-            {questions(COULEURS)}
-            {v.stcw.couleurs && (
-              <Field
-                label="Date du test d'Ishihara"
-                htmlFor="dateTestCouleurs"
-                className="mt-3 max-w-xs"
-              >
-                <input
-                  id="dateTestCouleurs"
-                  type="date"
-                  value={v.stcw.dateTestCouleurs}
-                  onChange={(e) => st("dateTestCouleurs", e.target.value)}
-                  className={inputClass}
-                />
-              </Field>
-            )}
-          </Bloc>
-          <Bloc icon={ShieldCheck} title="Identité, veille et état général">
-            {questions(APTITUDES)}
-          </Bloc>
-        </div>
-      </Panel>
-
-      <Panel title="Observations">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Field label="Observations cliniques" htmlFor="ex-observations">
-            <textarea {...ex("observations")} className={textareaClass} />
-          </Field>
-          <Field label="Examens complémentaires" htmlFor="complementaires">
-            <textarea
-              id="complementaires"
-              value={v.complementaires}
-              onChange={(e) => setV((s) => ({ ...s, complementaires: e.target.value }))}
-              className={textareaClass}
-              placeholder="Glycémie, NFS, ECG…"
-            />
-          </Field>
-          <Field label="Recommandations" htmlFor="recommandations">
-            <textarea
-              id="recommandations"
-              value={v.recommandations}
-              onChange={(e) => setV((s) => ({ ...s, recommandations: e.target.value }))}
-              className={textareaClass}
-            />
-          </Field>
-        </div>
-      </Panel>
-
-      <Panel
-        title={
-          <span className="inline-flex items-center gap-1.5">
-            Décision d'aptitude & signature <Aide terme="aptitude" />
-          </span>
-        }
-        description={
-          canSign
-            ? "Le verdict, les restrictions et la signature officielle sont réservés au médecin agréé."
-            : "Brouillon médical : seul le médecin du travail peut statuer sur l'aptitude, les restrictions et signer le certificat."
-        }
-      >
-        <div
-          className="grid grid-cols-2 gap-2 lg:grid-cols-4"
-          role="radiogroup"
-          aria-label="Verdict d'aptitude"
+      <div id="visite-clinique" className="scroll-mt-28">
+        <Panel
+          title="Examen clinique"
+          description="Constantes cliniques — l'IMC est calculé automatiquement."
         >
-          {VERDICTS.map((o) => (
-            <button
-              key={o.v}
-              type="button"
-              role="radio"
-              aria-checked={v.stcw.verdict === o.v}
-              disabled={!canSign}
-              onClick={() => st("verdict", o.v)}
-              className={cn(
-                "rounded-lg border-2 px-3 py-2.5 text-left transition-colors",
-                v.stcw.verdict === o.v
-                  ? o.on
-                  : "border-border text-muted-foreground hover:border-input",
-                tried && !v.stcw.verdict && "border-destructive/50",
-                !canSign && "cursor-not-allowed opacity-60",
-              )}
-            >
-              <span className="block font-display text-sm font-bold">{o.label}</span>
-              <span className="block text-xs">{o.hint}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          <div className="sm:col-span-3">
+          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
             <Field
-              label={inapte ? "Motif de l'inaptitude" : "Restrictions / précisions"}
-              htmlFor="details"
+              label="Taille"
+              htmlFor="ex-taille"
+              required
+              hint="Centimètres, par exemple 178"
+              error={tried && !v.examens.taille ? "Indiquez la taille." : undefined}
             >
-              <textarea
-                id="details"
-                value={v.stcw.details}
-                disabled={!canSign}
-                onChange={(e) => st("details", e.target.value)}
-                className={cn(textareaClass, !canSign && "cursor-not-allowed opacity-70")}
+              <input
+                {...ex("taille")}
+                inputMode="numeric"
+                placeholder="178 cm"
+                className={inputClass}
               />
             </Field>
-            {v.stcw.verdict === "apte_restrictions" && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {RESTRICTIONS.map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    disabled={!canSign}
-                    onClick={() => addRestriction(r)}
-                    className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:border-gold hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <Plus className="size-3" /> {r}
-                  </button>
-                ))}
+            <Field
+              label="Poids"
+              htmlFor="ex-poids"
+              required
+              hint="Kilogrammes, par exemple 72"
+              error={tried && !v.examens.poids ? "Indiquez le poids." : undefined}
+            >
+              <input
+                {...ex("poids")}
+                inputMode="decimal"
+                placeholder="72 kg"
+                className={inputClass}
+              />
+            </Field>
+            <div className="space-y-1.5">
+              <div className="text-sm font-medium">IMC</div>
+              <div
+                className="flex h-10 items-center gap-2 rounded-md bg-muted px-3 text-sm"
+                aria-live="polite"
+              >
+                {bmi ? (
+                  <>
+                    <span className="font-semibold tabular-nums">
+                      {bmi.valeur.toLocaleString("fr-FR")}
+                    </span>
+                    <span className={cn("truncate text-xs", bmi.tone)}>{bmi.categorie}</span>
+                  </>
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
               </div>
+            </div>
+            <Field
+              label="Tension artérielle"
+              htmlFor="ex-tension"
+              required
+              hint="Format systolique / diastolique"
+              error={tried && !v.examens.tension ? "Indiquez la tension." : undefined}
+            >
+              <input {...ex("tension")} placeholder="12/8" className={inputClass} />
+            </Field>
+            <Field
+              label="Pouls"
+              htmlFor="ex-pouls"
+              required
+              hint="Battements par minute"
+              error={tried && !v.examens.pouls ? "Indiquez le pouls." : undefined}
+            >
+              <input
+                {...ex("pouls")}
+                inputMode="numeric"
+                placeholder="72 bpm"
+                className={inputClass}
+              />
+            </Field>
+            <Field label="ECG de repos" htmlFor="ex-ecg" className="sm:col-span-3 lg:col-span-5">
+              <input
+                {...ex("ecg")}
+                placeholder="Normal, rythme sinusal régulier"
+                className={inputClass}
+              />
+            </Field>
+          </div>
+        </Panel>
+      </div>
+
+      <div id="visite-aptitudes" className="scroll-mt-28">
+        <Panel
+          title={
+            <span className="inline-flex items-center gap-1.5">
+              Contrôles sensoriels et aptitudes <Aide terme="stcw" />
+            </span>
+          }
+          description={
+            standard
+              ? "Examen standard appliqué : ajustez uniquement les anomalies (lunettes, Ishihara…)."
+              : "Section A-I/9 du Code STCW — normes minimales d'aptitude physique."
+          }
+          actions={
+            <Button type="button" size="sm" variant="secondary" onClick={examenStandard}>
+              <Sparkles /> Examen standard sans anomalie
+            </Button>
+          }
+        >
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Bloc icon={Eye} title="Vision">
+              <div className="mb-3 grid grid-cols-2 gap-3">
+                <Field label="Sans correction" htmlFor="ex-vision" hint="Ex. 10/10">
+                  <input {...ex("vision")} placeholder="10/10" className={inputClass} />
+                </Field>
+                <Field label="Avec correction" htmlFor="ex-visionCorrigee" hint="Ex. 10/10">
+                  <input {...ex("visionCorrigee")} placeholder="10/10" className={inputClass} />
+                </Field>
+              </div>
+              {questions(VISION)}
+            </Bloc>
+            <Bloc icon={Ear} title="Audition & communication">
+              <Field label="Résultat de l'audiométrie" htmlFor="ex-audition" className="mb-3">
+                <input {...ex("audition")} placeholder="Normale" className={inputClass} />
+              </Field>
+              {questions(AUDITION)}
+            </Bloc>
+            <Bloc icon={Palette} title="Perception des couleurs" aide="ishihara">
+              {questions(COULEURS)}
+              {v.stcw.couleurs && (
+                <Field
+                  label="Date du test d'Ishihara"
+                  htmlFor="dateTestCouleurs"
+                  className="mt-3 max-w-xs"
+                >
+                  <input
+                    id="dateTestCouleurs"
+                    type="date"
+                    value={v.stcw.dateTestCouleurs}
+                    onChange={(e) => st("dateTestCouleurs", e.target.value)}
+                    className={inputClass}
+                  />
+                </Field>
+              )}
+            </Bloc>
+            <Bloc icon={ShieldCheck} title="Identité, veille et état général">
+              {questions(APTITUDES)}
+            </Bloc>
+          </div>
+        </Panel>
+      </div>
+
+      <div id="visite-observations" className="scroll-mt-28">
+        <Panel title="Observations">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label="Observations cliniques" htmlFor="ex-observations">
+              <textarea {...ex("observations")} className={textareaClass} />
+            </Field>
+            <Field label="Examens complémentaires" htmlFor="complementaires">
+              <textarea
+                id="complementaires"
+                value={v.complementaires}
+                onChange={(e) => setV((s) => ({ ...s, complementaires: e.target.value }))}
+                className={textareaClass}
+                placeholder="Glycémie, NFS, ECG…"
+              />
+            </Field>
+            <Field label="Recommandations" htmlFor="recommandations">
+              <textarea
+                id="recommandations"
+                value={v.recommandations}
+                onChange={(e) => setV((s) => ({ ...s, recommandations: e.target.value }))}
+                className={textareaClass}
+              />
+            </Field>
+          </div>
+        </Panel>
+      </div>
+
+      <div id="visite-decision" className="scroll-mt-28">
+        <Panel
+          title={
+            <span className="inline-flex items-center gap-1.5">
+              Décision d'aptitude & signature <Aide terme="aptitude" />
+            </span>
+          }
+          description={
+            canSign
+              ? "Le verdict, les restrictions et la signature officielle sont réservés au médecin agréé."
+              : "Brouillon médical : seul le médecin du travail peut statuer sur l'aptitude, les restrictions et signer le certificat."
+          }
+        >
+          <div
+            className="grid grid-cols-2 gap-2 lg:grid-cols-4"
+            role="radiogroup"
+            aria-label="Verdict d'aptitude"
+          >
+            {VERDICTS.map((o) => (
+              <button
+                key={o.v}
+                type="button"
+                role="radio"
+                aria-checked={v.stcw.verdict === o.v}
+                disabled={!canSign}
+                onClick={() => st("verdict", o.v)}
+                className={cn(
+                  "rounded-lg border-2 px-3 py-2.5 text-left transition-colors",
+                  v.stcw.verdict === o.v
+                    ? o.on
+                    : "border-border text-muted-foreground hover:border-input",
+                  tried && !v.stcw.verdict && "border-destructive/50",
+                  !canSign && "cursor-not-allowed opacity-60",
+                )}
+              >
+                <span className="block font-display text-sm font-bold">{o.label}</span>
+                <span className="block text-xs">{o.hint}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
+            <div className="sm:col-span-3">
+              <Field
+                label={inapte ? "Motif de l'inaptitude" : "Restrictions / précisions"}
+                htmlFor="details"
+              >
+                <textarea
+                  id="details"
+                  value={v.stcw.details}
+                  disabled={!canSign}
+                  onChange={(e) => st("details", e.target.value)}
+                  className={cn(textareaClass, !canSign && "cursor-not-allowed opacity-70")}
+                />
+              </Field>
+              {v.stcw.verdict === "apte_restrictions" && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {RESTRICTIONS.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      disabled={!canSign}
+                      onClick={() => addRestriction(r)}
+                      className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:border-gold hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Plus className="size-3" /> {r}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {!inapte && (
+              <>
+                <Field label="Date de délivrance" htmlFor="dateDelivrance">
+                  <input
+                    id="dateDelivrance"
+                    type="date"
+                    value={v.stcw.dateDelivrance}
+                    disabled={!canSign}
+                    onChange={(e) =>
+                      setV((s) => ({
+                        ...s,
+                        stcw: {
+                          ...s.stcw,
+                          dateDelivrance: e.target.value,
+                          validJusquau: e.target.value
+                            ? addYears(e.target.value, mineur ? 1 : 2)
+                            : s.stcw.validJusquau,
+                        },
+                      }))
+                    }
+                    className={cn(inputClass, !canSign && "cursor-not-allowed opacity-70")}
+                  />
+                </Field>
+                <Field
+                  label="Échéance"
+                  htmlFor="validJusquau"
+                  hint={`Calculée automatiquement : ${mineur ? "1 an (mineur)" : "2 ans maximum"}`}
+                >
+                  <input
+                    id="validJusquau"
+                    type="date"
+                    value={v.stcw.validJusquau}
+                    disabled={!canSign}
+                    onChange={(e) => st("validJusquau", e.target.value)}
+                    className={cn(inputClass, !canSign && "cursor-not-allowed opacity-70")}
+                  />
+                </Field>
+              </>
             )}
           </div>
-          {!inapte && (
-            <>
-              <Field label="Date de délivrance" htmlFor="dateDelivrance">
-                <input
-                  id="dateDelivrance"
-                  type="date"
-                  value={v.stcw.dateDelivrance}
-                  disabled={!canSign}
-                  onChange={(e) =>
-                    setV((s) => ({
-                      ...s,
-                      stcw: {
-                        ...s.stcw,
-                        dateDelivrance: e.target.value,
-                        validJusquau: e.target.value
-                          ? addYears(e.target.value, mineur ? 1 : 2)
-                          : s.stcw.validJusquau,
-                      },
-                    }))
-                  }
-                  className={cn(inputClass, !canSign && "cursor-not-allowed opacity-70")}
-                />
-              </Field>
-              <Field
-                label="Échéance"
-                htmlFor="validJusquau"
-                hint={`Calculée automatiquement : ${mineur ? "1 an (mineur)" : "2 ans maximum"}`}
-              >
-                <input
-                  id="validJusquau"
-                  type="date"
-                  value={v.stcw.validJusquau}
-                  disabled={!canSign}
-                  onChange={(e) => st("validJusquau", e.target.value)}
-                  className={cn(inputClass, !canSign && "cursor-not-allowed opacity-70")}
-                />
-              </Field>
-            </>
-          )}
-        </div>
-      </Panel>
+        </Panel>
+      </div>
 
       <div className="sticky bottom-0 -mx-4 flex flex-col gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:flex-row sm:items-center sm:rounded-lg sm:border">
         <div className="flex-1 text-xs">

@@ -62,7 +62,7 @@ export const NAV: NavItem[] = [
   { to: "/espace/visites", label: "Visites médicales", icon: Stethoscope, perm: "visites" },
   {
     to: "/espace/livrets",
-    label: "Fascicules / livrets",
+    label: "Livrets maritimes",
     icon: BookOpenCheck,
     perm: "livrets.delivrer",
   },
