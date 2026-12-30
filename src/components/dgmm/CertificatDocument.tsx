@@ -1,72 +1,19 @@
+import type { ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { lienCertificat } from "@/lib/dgmm/jetonQr";
-import { Check, Minus } from "lucide-react";
-import { Info } from "@/components/dgmm/Page";
-import { SceauFiligrane } from "@/components/dgmm/Logo";
-import { OfficialHeader } from "@/components/dgmm/OfficialHeader";
 import { Cachet } from "@/components/dgmm/Cachet";
-import { MarinPhoto } from "@/components/dgmm/MarinBits";
-import { ALL_QUESTIONS, imc } from "@/components/dgmm/VisiteForm";
+import { MedicalCertificateHeader } from "@/components/dgmm/MedicalCertificateHeader";
 import {
-  VERDICT_LABELS,
   codeValidation,
   empreinte,
   etatCertificat,
-  formatDate,
-  fullName,
   isInapte,
   type Marin,
   type OuiNon,
   type Visite,
 } from "@/lib/dgmm/store";
-import { cn } from "@/lib/utils";
 
-function Answer({ v }: { v: OuiNon | undefined }) {
-  if (!v)
-    return (
-      <span className="inline-flex items-center gap-1 text-muted-foreground">
-        <Minus className="size-3" /> —
-      </span>
-    );
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 font-semibold",
-        v === "oui" ? "text-secondary" : "text-primary",
-      )}
-    >
-      {v === "oui" && <Check className="size-3" />}
-      {v === "oui" ? "Oui" : "Non"}
-    </span>
-  );
-}
-
-const VERDICT_COLOR: Record<string, string> = {
-  apte: "border-success text-success",
-  apte_restrictions: "border-warning text-warning",
-  inapte_temporaire: "border-[oklch(0.62_0.17_45)] text-[oklch(0.5_0.17_45)]",
-  inapte: "border-destructive text-destructive",
-  "": "border-border text-muted-foreground",
-};
-
-/** Vrai juste après la signature ou le visa : déclenche l'effet d'estampillage. */
-function recent(d: string | undefined) {
-  return !!d && Date.now() - new Date(d).getTime() < 20000;
-}
-
-function horodatage(d: string) {
-  return new Date(d).toLocaleString("fr-FR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
-}
-
-/** Visa administratif DGMM : dernier événement de validation administrative du dossier. */
-export function visaDgmm(m: Marin | undefined) {
+function verifierVisa(m: Marin | undefined) {
   if (!m || m.validationAdmin !== "validee") return null;
   return (
     [...(m.historique ?? [])]
@@ -80,13 +27,59 @@ export function visaDgmm(m: Marin | undefined) {
   );
 }
 
-/** Document officiel du certificat médical d'aptitude (écran + impression A4). */
+/** Dernier visa DGMM, partagé avec la page publique de vérification du certificat. */
+export function visaDgmm(m: Marin | undefined) {
+  return verifierVisa(m);
+}
+
+function coche(oui: boolean) {
+  return (
+    <span className="medical-checkbox" aria-label={oui ? "Oui" : "Non"}>
+      {oui ? "✓" : ""}
+    </span>
+  );
+}
+
+function Reponse({ value }: { value: OuiNon | undefined }) {
+  return (
+    <span className="medical-answer">
+      {coche(value === "oui")} Oui / Yes
+      <span className="medical-answer-gap" />
+      {coche(value === "non")} Non / No
+    </span>
+  );
+}
+
+function moisDeValidite(debut: string, fin: string) {
+  if (!debut || !fin) return "—";
+  const a = new Date(`${debut}T00:00:00`);
+  const b = new Date(`${fin}T00:00:00`);
+  let mois = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth();
+  if (b.getDate() < a.getDate()) mois -= 1;
+  return String(Math.max(0, mois));
+}
+
+function dateCertificat(value: string | undefined) {
+  if (!value) return "—";
+  const [year, month, day] = value.slice(0, 10).split("-");
+  if (!year || !month || !day) return "—";
+  return `${day}/${month}/${year}`;
+}
+
+function DecisionOption({ checked, children }: { checked: boolean; children: ReactNode }) {
+  return (
+    <div className="medical-decision-option">
+      {coche(checked)}
+      <span>{children}</span>
+    </div>
+  );
+}
+
+/** Certificat médical maritime bilingue, mis en page selon le formulaire DGMM fourni. */
 export function CertificatDocument({ v, m }: { v: Visite; m: Marin | undefined }) {
   const etat = etatCertificat(v);
   const code = m ? codeValidation(v, m.nip) : "";
-  // Le QR ouvre la page publique de vérification et transporte l'essentiel du certificat
-  // (scellé) : il s'affiche même sur un téléphone qui n'a pas les données du poste émetteur.
-  const visaQr = visaDgmm(m);
+  const visa = verifierVisa(m);
   const verifyUrl = lienCertificat(code, {
     t: "c",
     num: v.numero,
@@ -100,237 +93,280 @@ export function CertificatDocument({ v, m }: { v: Visite; m: Marin | undefined }
     fin: v.stcw.validJusquau,
     res: v.stcw.verdict === "apte_restrictions" ? v.stcw.details?.slice(0, 80) : undefined,
     med: v.signataire,
-    visa: visaQr ? `${visaQr.auteur} · ${visaQr.date.slice(0, 10)}` : undefined,
+    visa: visa ? `${visa.auteur} · ${visa.date.slice(0, 10)}` : undefined,
     rev: v.revoquee ? 1 : undefined,
   });
-  const bmi = imc(v.examens.taille, v.examens.poids);
   const signature = v.signee
     ? empreinte(
         `${code}|${v.signataire}|${v.traiteLe}|${v.stcw.verdict}|${v.stcw.validJusquau}`,
       ).toUpperCase()
     : "";
-  const visa = visaDgmm(m);
+  const restrictionVeille = v.stcw.verdict === "apte_restrictions" && v.stcw.veille === "non";
+  const restrictionAutre = v.stcw.verdict === "apte_restrictions" && !restrictionVeille;
+  const dateDelivrance = v.stcw.dateDelivrance || v.traiteLe.slice(0, 10);
+  const nationalite = m?.nationalite === "Gabonaise" ? "Gabon" : m?.nationalite || "—";
+  const sexe = m?.sexe === "F" ? "F" : m?.sexe === "M" ? "M" : "—";
+
   return (
-    <article className="print-sheet relative isolate mx-auto max-w-3xl overflow-hidden rounded-xl border bg-card shadow-card">
-      <SceauFiligrane
-        className="absolute left-1/2 top-1/2 -z-10 w-[70%] -translate-x-1/2 -translate-y-1/2"
-        opacite={0.05}
-      />
+    <article
+      className={`medical-certificate print-sheet relative mx-auto overflow-hidden bg-white text-[#111] ${
+        etat === "brouillon" || etat === "revoque" ? "medical-certificate-marked" : ""
+      }`}
+    >
       {(etat === "revoque" || etat === "brouillon") && (
-        <div
-          className="pointer-events-none absolute inset-0 z-10 grid place-items-center"
-          aria-hidden
-        >
-          <span className="-rotate-[24deg] rounded-lg border-4 border-destructive/40 px-6 py-2 font-display text-5xl font-black uppercase tracking-widest text-destructive/25">
-            {etat === "revoque" ? "Révoqué" : "Brouillon"}
-          </span>
+        <div className="medical-certificate-watermark" aria-hidden>
+          {etat === "revoque" ? "RÉVOQUÉ" : "BROUILLON"}
         </div>
       )}
-      <OfficialHeader
-        title="Certificat médical d'aptitude"
-        subtitle="Délivré conformément à la règle I/9 et à la section A-I/9 du Code STCW (OMI) et à la Convention du travail maritime"
-      />
-      <div className="space-y-6 p-6">
-        <div className="flex justify-between gap-4 text-xs">
-          <span>
-            N° <span className="font-mono font-semibold text-primary">{v.numero}</span>
-          </span>
-          <span className="text-muted-foreground">Examen du {formatDate(v.creeLe)}</span>
-        </div>
+      <MedicalCertificateHeader />
 
-        <section className="grid gap-5 sm:grid-cols-[110px_1fr]">
-          <MarinPhoto m={m} className="aspect-[3/4] w-[110px] rounded-md border text-2xl" />
-          <div>
-            <h2 className="mb-3 border-b pb-1 text-xs font-bold uppercase tracking-wider text-secondary">
-              Titulaire
-            </h2>
-            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <Info label="Nom et prénoms">{fullName(m)}</Info>
-              <Info label="Date de naissance">{formatDate(m?.dateNaissance)}</Info>
-              <Info label="Nationalité">{m?.nationalite}</Info>
-              <Info label="NIP">{m?.nip}</Info>
-              <Info label="Profession">{m?.profession}</Info>
-              <Info label="Livret maritime">{m?.livret}</Info>
-            </dl>
+      <section className="medical-section">
+        <h2>
+          I. RENSEIGNEMENTS / <span>APPLICANT PARTICULARS</span>
+        </h2>
+        <div className="medical-grid medical-applicant">
+          <div className="medical-cell">
+            <span>
+              Prénoms / <i>First Name</i> :
+            </span>{" "}
+            {m?.prenom || "—"}
           </div>
-        </section>
+          <div className="medical-cell">
+            <span>
+              Nom / <i>Name</i>:
+            </span>{" "}
+            {m?.nom || "—"}
+          </div>
+          <div className="medical-cell">
+            <span>
+              Fonction / <i>Position</i> :
+            </span>{" "}
+            {m?.profession || "—"}
+          </div>
+          <div className="medical-cell">
+            <span>
+              Date de naissance (jj/mm/aa) / <i>Date of birth (dd/mm/yy)</i> :
+            </span>
+            <br />
+            {dateCertificat(m?.dateNaissance)}
+          </div>
+          <div className="medical-cell">
+            <span>
+              Sexe / <i>Sex</i> :
+            </span>{" "}
+            {sexe}
+          </div>
+          <div className="medical-cell">
+            <span>
+              Nationalité / <i>Nationality</i> :
+            </span>{" "}
+            {nationalite}
+          </div>
+          <div className="medical-cell medical-identity-check">
+            <span>
+              Documents d'identité vérifiés sur le lieu de l'examen /{" "}
+              <i>Identification of ID checked at time of examination</i> :
+            </span>
+            <Reponse value={v.stcw.identiteVerifiee} />
+          </div>
+        </div>
+      </section>
 
-        <section>
-          <h2 className="mb-3 border-b pb-1 text-xs font-bold uppercase tracking-wider text-secondary">
-            Examen clinique
-          </h2>
-          <dl className="grid grid-cols-3 gap-4 sm:grid-cols-6">
-            <Info label="Taille">{v.examens.taille && `${v.examens.taille} cm`}</Info>
-            <Info label="Poids">{v.examens.poids && `${v.examens.poids} kg`}</Info>
-            <Info label="IMC">{bmi ? bmi.valeur.toLocaleString("fr-FR") : ""}</Info>
-            <Info label="Tension">{v.examens.tension}</Info>
-            <Info label="Pouls">{v.examens.pouls && `${v.examens.pouls} bpm`}</Info>
-            <Info label="Audition">{v.examens.audition}</Info>
-            <Info label="ECG">{v.examens.ecg ?? ""}</Info>
-            <Info label="Vision sans corr.">{v.examens.vision}</Info>
-            <Info label="Vision avec corr.">{v.examens.visionCorrigee}</Info>
-          </dl>
-        </section>
+      <section className="medical-section">
+        <h2>
+          II. EXAMEN MEDICAL / <span>MEDICAL EXAMINATION</span> - Les examens ci-dessous sont
+          obligatoires. (Si nécessaire les résultats complets peuvent être joints à ce certificat).
+          Le médecin agréé doit prendre en compte l'examen suivant pour confirmer si le marin est
+          apte à travailler /{" "}
+          <span>
+            The below examinations are mandatory. (If needed full results can be attached to this
+            report). The recognized practitioner shall take the following exam into account to
+            confirm if the seafarer is declared fit for the duties.
+          </span>
+        </h2>
+        <p className="medical-intro">
+          En tant que praticien médical agréé, je confirme que les critères d'aptitudes suivant ont
+          été évalués et répondent aux normes /{" "}
+          <i>
+            As recognized medical practitioner, I confirm that the following fitness criteria have
+            been assessed and meet the standards
+          </i>
+        </p>
+        <div className="medical-grid medical-criteria">
+          <div className="medical-cell">
+            Acuité visuelle aux normes STCW, Sect. A-1/9 /{" "}
+            <i>Visual acuity meeting standards STCW, Sect A-1/9</i>
+          </div>
+          <div className="medical-cell medical-response">
+            <Reponse value={v.stcw.acuiteVisuelle} />
+          </div>
+          <div className="medical-cell">
+            Acuité auditive sans aide / <i>Unaided hearing acuity</i>
+          </div>
+          <div className="medical-cell medical-response">
+            <Reponse value={v.stcw.auditiveSansAide} />
+          </div>
+          <div className="medical-cell">
+            Acuité auditive aux normes STCW, Sect. A-1/9 /{" "}
+            <i>Hearing acuity meeting standards STCW, Sect A-1/9</i>
+          </div>
+          <div className="medical-cell medical-response">
+            <Reponse value={v.stcw.acuiteAuditive} />
+          </div>
+          <div className="medical-cell">
+            Perception des couleurs aux normes STCW, Sect. A-1/9 /{" "}
+            <i>Color vision meeting standards STCW, Sect A-1/9</i>
+          </div>
+          <div className="medical-cell medical-response">
+            <Reponse value={v.stcw.couleurs} />
+          </div>
+          <div className="medical-cell medical-full">
+            Date du dernier test de perception des couleurs (jj/mm/aa) /{" "}
+            <i>Date of last colour vision (dd/mm/yy)</i>: {dateCertificat(v.stcw.dateTestCouleurs)}
+          </div>
+          <div className="medical-cell medical-full">
+            Aptes aux tâches liées à la veille / <i>Fit for look-out duties</i>:
+            <Reponse value={v.stcw.veille} />
+          </div>
+          <div className="medical-cell medical-full">
+            Aides visuelles (lunettes, lentilles de contact) /{" "}
+            <i>Visual Aid(s) (Spectacles, Contact Lenses)</i>:
+            <Reponse value={v.stcw.aidesVisuelles} />
+          </div>
+        </div>
+      </section>
 
-        <section>
-          <h2 className="mb-3 border-b pb-1 text-xs font-bold uppercase tracking-wider text-secondary">
-            Déclaration du médecin agréé (A-I/9)
-          </h2>
-          <ul className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-            {ALL_QUESTIONS.map(([k, label]) => (
-              <li
-                key={k}
-                className="flex items-center justify-between gap-3 border-b border-dashed pb-1.5"
-              >
-                <span>{label}</span>
-                <Answer v={v.stcw[k] as OuiNon | undefined} />
-              </li>
-            ))}
-          </ul>
-          {v.stcw.dateTestCouleurs && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Test d'Ishihara réalisé le {formatDate(v.stcw.dateTestCouleurs)}
-            </p>
-          )}
-        </section>
-
-        <section className="grid items-end gap-6 sm:grid-cols-[1fr_auto]">
-          <div>
-            <div
-              className={cn(
-                "inline-block rounded-md border-2 px-4 py-2 font-display text-lg font-bold uppercase tracking-wide",
-                VERDICT_COLOR[v.stcw.verdict],
+      <section className="medical-section">
+        <h2>
+          III. DECISION MEDICALE (En tant que médecin praticien agréé, je reconnais avoir évalué le
+          marin conformément à la réglementation nationale et aux Conventions : OIT N°147/OIT N°73,
+          STCW 78/95 Reg. I/9 et Guides OIT/OMS/D.2/1997) /{" "}
+          <span>
+            MEDICAL DECISION (As recognized medical practitioner, I recognize that I have evaluated
+            the mentioned Seafarer according to national law and Conventions: ILO N°147/ILO N°73,
+            STCW 78/95 Reg. I/9 and Guidelines ILO/WHO/D.2/1997)
+          </span>
+        </h2>
+        <div className="medical-grid medical-condition">
+          <div className="medical-cell">
+            Le marin est exempt(e) d'affection, cliniquement décelable le jour de l'examen,
+            susceptible d'être aggravée par le service à la mer, de le (la) rendre inapte au service
+            à la mer ou de mettre en danger la santé des autres à bord. /{" "}
+            <i>
+              The seafarer is exempt of medical condition detectable at the date of the examination
+              likely to be aggravated by service at sea or to render the seafarer unfit for such
+              duties or to endanger the health of the persons on board.
+            </i>
+          </div>
+          <div className="medical-cell medical-response">
+            <Reponse value={v.stcw.exemptAffection} />
+          </div>
+        </div>
+        <div className="medical-grid medical-decision">
+          <div className="medical-cell medical-decision-label">
+            Je certifie que le marin / <i>I certify that the Seafarer</i>
+          </div>
+          <div className="medical-cell medical-decision-list">
+            <DecisionOption checked={v.stcw.verdict === "apte"}>
+              Remplit les conditions médicales requises pour toutes les tâches à bord y compris la
+              veille. Aucune restriction ou limitation concernant l'aptitude physique /{" "}
+              <i>
+                Meets the medical conditions for all duties on board including lookout. No
+                restriction or limitation of fitness.
+              </i>
+            </DecisionOption>
+            <DecisionOption checked={restrictionVeille}>
+              Remplit les conditions médicales requises pour toutes les tâches n'impliquant pas les
+              veilles sur le pont /{" "}
+              <i>
+                Meets the medical conditions required for all duties not involving lookout on deck.
+              </i>
+            </DecisionOption>
+            <DecisionOption checked={restrictionAutre}>
+              Est apte sous les restrictions suivantes : /{" "}
+              <i>Is fit, subject to the following restrictions:</i>
+              {restrictionAutre && v.stcw.details && (
+                <strong className="medical-restrictions">{v.stcw.details}</strong>
               )}
-            >
-              {VERDICT_LABELS[v.stcw.verdict]}
+            </DecisionOption>
+            <DecisionOption checked={isInapte(v.stcw.verdict)}>
+              Est inapte à la navigation / <i>Is unfit for service at sea.</i>
+              {isInapte(v.stcw.verdict) && v.stcw.details && (
+                <strong className="medical-restrictions">
+                  {v.stcw.verdict === "inapte_temporaire" ? "Inaptitude temporaire : " : ""}
+                  {v.stcw.details}
+                </strong>
+              )}
+            </DecisionOption>
+          </div>
+          <div className="medical-cell medical-validity">
+            <div>
+              Date de délivrance (jj/mm/aa) / <i>Date of issue (dd/mm/yy)</i>:
+              <strong>{dateCertificat(dateDelivrance)}</strong>
             </div>
-            {v.stcw.details && (
-              <p className="mt-2 text-sm">
-                <span className="text-muted-foreground">
-                  {isInapte(v.stcw.verdict) ? "Motif : " : "Restrictions : "}
-                </span>
-                {v.stcw.details}
-              </p>
-            )}
-            {v.revoquee && (
-              <p className="mt-2 text-sm font-semibold text-destructive">
-                Certificat révoqué : {v.motifRevocation}
-              </p>
-            )}
-            {!isInapte(v.stcw.verdict) && v.stcw.verdict && (
-              <dl className="mt-4 grid grid-cols-2 gap-4">
-                <Info label="Date de délivrance">{formatDate(v.stcw.dateDelivrance)}</Info>
-                <Info label="Échéance">{formatDate(v.stcw.validJusquau)}</Info>
-              </dl>
-            )}
+            <div>
+              Certificat valide jusqu'au (jj/mm/aa) / <i>Valid until</i>:
+              <strong>{dateCertificat(v.stcw.validJusquau)}</strong>
+            </div>
+            <div>
+              Valide / <i>Valid</i>
+              <strong>{moisDeValidite(dateDelivrance, v.stcw.validJusquau)} MOIS / MONTHS</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="medical-grid medical-signatures">
+        <div className="medical-cell">
+          <div className="medical-signature-copy">
+            Adresse, signature et cachet du médecin praticien agréé /{" "}
+            <i>Address, signature and stamp of the authorized physician.</i>
+          </div>
+          <div className="medical-signature-details">
+            <div>
+              Le médecin praticien agréé / <i>The recognized practitioner</i>
+              <strong>{v.signee ? v.signataire : v.praticien}</strong>
+              {v.structure && <span>{v.structure}</span>}
+              {v.agrement && <span>N° d'agrément : {v.agrement}</span>}
+              {v.signee ? (
+                <small>
+                  Signé électroniquement le {dateCertificat(v.traiteLe)}
+                  <br />
+                  Empreinte : {signature}
+                </small>
+              ) : (
+                <small>Non signé — sans valeur officielle</small>
+              )}
+            </div>
+            <Cachet className="medical-stamp" />
+          </div>
+          <div className="medical-signature-line">
+            Nom, signature et cachet / <i>Name, signature and stamp</i>
           </div>
           {v.signee && code && (
-            <div className="flex flex-col items-center gap-1 justify-self-center">
-              <QRCodeSVG value={verifyUrl} size={148} fgColor="#0a192f" level="L" marginSize={2} />
-              <span className="font-mono text-[10px] text-muted-foreground">{code}</span>
-              <span className="text-[10px] text-muted-foreground">
-                Scanner pour vérifier · Scan to verify
-              </span>
+            <div className="medical-verification">
+              <QRCodeSVG value={verifyUrl} size={36} fgColor="#0a192f" level="L" marginSize={1} />
+              <span>Vérification · {code}</span>
             </div>
           )}
-        </section>
-
-        <section className="grid gap-4 border-t pt-5 sm:grid-cols-2">
-          <div className="flex items-start gap-3">
-            <Cachet
-              className={cn(
-                "size-24 shrink-0",
-                recent(v.signee ? v.traiteLe : undefined) && "stamp-in",
-              )}
-            />
-            <div className="min-w-0 text-sm">
-              <div className="text-xs text-muted-foreground">
-                Médecin-chef · Polyclinique EDELWEISS
-              </div>
-              <div className="font-semibold text-primary">
-                {v.signee ? v.signataire : v.praticien}
-              </div>
-              {v.signee ? (
-                <div className="mt-1 space-y-0.5 text-[11px] text-secondary">
-                  <div>Signature électronique horodatée</div>
-                  <div className="tabular-nums">{horodatage(v.traiteLe)}</div>
-                  <div className="break-all font-mono text-[10px] text-muted-foreground">
-                    Empreinte {signature}
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-1 text-xs text-warning">Non signé — sans valeur officielle</div>
-              )}
-            </div>
+        </div>
+        <div className="medical-cell">
+          <div className="medical-signature-copy">
+            Le marin confirme qu'il a été informé du contenu du certificat et du droit à un réexamen
+            du dossier conformément au paragraphe 6 de la section A-I/9 du code STCW /{" "}
+            <i>
+              The Seafarer confirms that he has been informed of the content of the certificate and
+              of the right to review in accordance with paragraph 6 of section A-I/9 of STCW Code.
+            </i>
           </div>
-          <div className="flex items-start gap-3">
-            <span
-              className={cn("block shrink-0", recent(visa?.date) && "stamp-in")}
-              style={{ animationDelay: "250ms" }}
-            >
-              <DgmmVisa ok={!!visa} />
-            </span>
-            <div className="min-w-0 text-sm">
-              <div className="text-xs text-muted-foreground">
-                Visa de la Direction Générale de la Marine Marchande
-              </div>
-              {visa ? (
-                <>
-                  <div className="font-semibold text-primary">{visa.auteur}</div>
-                  <div className="mt-1 text-[11px] tabular-nums text-secondary">
-                    Visa apposé le {horodatage(visa.date)}
-                  </div>
-                </>
-              ) : (
-                <div className="mt-1 text-xs text-warning">Visa administratif en attente</div>
-              )}
-            </div>
+          <div className="medical-seafarer-label">
+            Le marin / <i>The Seafarer</i>
           </div>
-        </section>
-      </div>
+          <div className="medical-signature-line">
+            Nom, signature et cachet / <i>Name, signature and stamp</i>
+          </div>
+        </div>
+      </footer>
     </article>
-  );
-}
-
-/** Tampon « VISA DGMM ». */
-function DgmmVisa({ ok }: { ok: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 100 100"
-      className={cn("size-20 shrink-0", !ok && "opacity-30")}
-      role="img"
-      aria-label={ok ? "Visa DGMM apposé" : "Visa DGMM en attente"}
-    >
-      <g transform="rotate(8 50 50)" fill="none" stroke="oklch(0.29 0.055 160)" opacity="0.9">
-        <rect x="6" y="22" width="88" height="56" rx="6" strokeWidth="3" />
-        <rect x="11" y="27" width="78" height="46" rx="4" strokeWidth="1" />
-        <text
-          x="50"
-          y="50"
-          textAnchor="middle"
-          fontSize="17"
-          fontWeight="800"
-          fill="oklch(0.29 0.055 160)"
-          stroke="none"
-          fontFamily="Inter, sans-serif"
-          letterSpacing="1"
-        >
-          VISA
-        </text>
-        <text
-          x="50"
-          y="66"
-          textAnchor="middle"
-          fontSize="11"
-          fontWeight="700"
-          fill="oklch(0.29 0.055 160)"
-          stroke="none"
-          fontFamily="Inter, sans-serif"
-          letterSpacing="2"
-        >
-          DGMM
-        </text>
-      </g>
-    </svg>
   );
 }

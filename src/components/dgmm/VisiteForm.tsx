@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Panel, inputClass, selectClass, textareaClass } from "@/components/dgmm/Page";
 import { MarinPhoto } from "@/components/dgmm/MarinBits";
 import { Aide, type Terme } from "@/components/dgmm/Aide";
-import { OfficialHeader } from "@/components/dgmm/OfficialHeader";
+import { MedicalCertificateHeader } from "@/components/dgmm/MedicalCertificateHeader";
 import { ageFrom } from "@/lib/dgmm/rules";
 import {
   PRATICIENS,
@@ -545,438 +545,438 @@ export function VisiteForm({
     <form
       onSubmit={submit(false)}
       noValidate
-      className="mx-auto max-w-5xl space-y-5 overflow-hidden border bg-card shadow-card"
+      className="medical-visit-form mx-auto max-w-5xl space-y-5 overflow-hidden border border-[#b5b5b5] bg-white text-[#111] shadow-none"
     >
-      <OfficialHeader
-        title="Certificat médical maritime / Certificate for service at sea"
-        subtitle="Convention STCW 1978 (modifiée), section A-I/9 · Convention du travail maritime 2006"
-      />
+      <MedicalCertificateHeader />
       <div className="px-4 sm:px-6">
-      <Panel
-        title="I. Renseignements / Applicant particulars"
-        className="rounded-none"
-      >
-        <div className="grid gap-4 sm:grid-cols-[auto_1fr_1fr] sm:items-end">
-          <MarinPhoto m={marin} className="hidden size-14 rounded-lg sm:grid" initials={!!marin} />
-          <Field
-            label="Marin"
-            htmlFor="marin"
-            required
-            error={tried && !v.marinId ? "Sélectionnez le marin." : undefined}
-          >
-            <select
-              id="marin"
-              className={selectClass}
-              value={v.marinId || ""}
-              onChange={(e) => setV((s) => ({ ...s, marinId: Number(e.target.value) }))}
+        <Panel title="I. Renseignements / Applicant particulars" className="rounded-none">
+          <div className="grid gap-4 sm:grid-cols-[auto_1fr_1fr] sm:items-end">
+            <MarinPhoto
+              m={marin}
+              className="hidden size-14 rounded-lg sm:grid"
+              initials={!!marin}
+            />
+            <Field
+              label="Marin"
+              htmlFor="marin"
+              required
+              error={tried && !v.marinId ? "Sélectionnez le marin." : undefined}
             >
-              <option value="">Choisir un marin…</option>
-              {eligibles.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {fullName(m)} — {m.nip}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Médecin examinateur" htmlFor="praticien">
-            <select
-              id="praticien"
-              className={selectClass}
-              value={v.praticien}
-              onChange={(e) => setV((s) => ({ ...s, praticien: e.target.value }))}
-            >
-              {praticiensDisponibles().map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-          </Field>
-        </div>
+              <select
+                id="marin"
+                className={selectClass}
+                value={v.marinId || ""}
+                onChange={(e) => setV((s) => ({ ...s, marinId: Number(e.target.value) }))}
+              >
+                <option value="">Choisir un marin…</option>
+                {eligibles.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {fullName(m)} — {m.nip}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Médecin examinateur" htmlFor="praticien">
+              <select
+                id="praticien"
+                className={selectClass}
+                value={v.praticien}
+                onChange={(e) => setV((s) => ({ ...s, praticien: e.target.value }))}
+              >
+                {praticiensDisponibles().map((p) => (
+                  <option key={p}>{p}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          {marin && (
+            <>
+              <dl className="mt-4 grid border-l border-t border-border text-sm sm:grid-cols-2 lg:grid-cols-3">
+                <div className="border-b border-r border-border px-3 py-2">
+                  <dt className="text-xs text-muted-foreground">Prénoms / First name</dt>
+                  <dd className="font-semibold">{marin.prenom || "—"}</dd>
+                </div>
+                <div className="border-b border-r border-border px-3 py-2">
+                  <dt className="text-xs text-muted-foreground">Nom / Name</dt>
+                  <dd className="font-semibold">{marin.nom || "—"}</dd>
+                </div>
+                <div className="border-b border-r border-border px-3 py-2">
+                  <dt className="text-xs text-muted-foreground">Fonction / Position</dt>
+                  <dd className="font-semibold">{marin.profession || "—"}</dd>
+                </div>
+                <div className="border-b border-r border-border px-3 py-2">
+                  <dt className="text-xs text-muted-foreground">
+                    Date de naissance / Date of birth
+                  </dt>
+                  <dd className="font-semibold">{formatDate(marin.dateNaissance)}</dd>
+                </div>
+                <div className="border-b border-r border-border px-3 py-2">
+                  <dt className="text-xs text-muted-foreground">Sexe / Sex</dt>
+                  <dd className="font-semibold">{marin.sexe || "—"}</dd>
+                </div>
+                <div className="border-b border-r border-border px-3 py-2">
+                  <dt className="text-xs text-muted-foreground">Nationalité / Nationality</dt>
+                  <dd className="font-semibold">{marin.nationalite || "—"}</dd>
+                </div>
+                <div className="border-b border-r border-border px-3 py-2 lg:col-span-3">
+                  <dt className="text-xs text-muted-foreground">
+                    Documents d'identité vérifiés / Identification checked at examination
+                  </dt>
+                  <dd className="mt-1">
+                    <OuiNonGroup
+                      name="identiteVerifiee"
+                      value={v.stcw.identiteVerifiee as OuiNon}
+                      onChange={(o) => st("identiteVerifiee", o)}
+                      invalid={tried && !v.stcw.identiteVerifiee}
+                    />
+                  </dd>
+                </div>
+              </dl>
+              {mineur && (
+                <p className="mt-3 text-xs font-semibold text-warning">
+                  Marin mineur : validité maximale 1 an.
+                </p>
+              )}
+            </>
+          )}
+        </Panel>
+
         {marin && (
-          <>
-            <dl className="mt-4 grid border-l border-t border-border text-sm sm:grid-cols-2 lg:grid-cols-3">
-              <div className="border-b border-r border-border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Prénoms / First name</dt>
-                <dd className="font-semibold">{marin.prenom || "—"}</dd>
-              </div>
-              <div className="border-b border-r border-border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Nom / Name</dt>
-                <dd className="font-semibold">{marin.nom || "—"}</dd>
-              </div>
-              <div className="border-b border-r border-border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Fonction / Position</dt>
-                <dd className="font-semibold">{marin.profession || "—"}</dd>
-              </div>
-              <div className="border-b border-r border-border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Date de naissance / Date of birth</dt>
-                <dd className="font-semibold">{formatDate(marin.dateNaissance)}</dd>
-              </div>
-              <div className="border-b border-r border-border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Sexe / Sex</dt>
-                <dd className="font-semibold">{marin.sexe || "—"}</dd>
-              </div>
-              <div className="border-b border-r border-border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Nationalité / Nationality</dt>
-                <dd className="font-semibold">{marin.nationalite || "—"}</dd>
-              </div>
-              <div className="border-b border-r border-border px-3 py-2 lg:col-span-3">
-                <dt className="text-xs text-muted-foreground">
-                  Documents d'identité vérifiés / Identification checked at examination
-                </dt>
-                <dd className="mt-1">
-                  <OuiNonGroup
-                    name="identiteVerifiee"
-                    value={v.stcw.identiteVerifiee as OuiNon}
-                    onChange={(o) => st("identiteVerifiee", o)}
-                    invalid={tried && !v.stcw.identiteVerifiee}
-                  />
-                </dd>
-              </div>
-            </dl>
-            {mineur && (
-              <p className="mt-3 text-xs font-semibold text-warning">
-                Marin mineur : validité maximale 1 an.
+          <Panel
+            title={
+              <span className="inline-flex items-center gap-2">
+                <History className="size-4" /> Dossier médical & antécédents
+              </span>
+            }
+            description="Consultation des visites précédentes du marin (confidentiel, non imprimé sur le certificat)."
+          >
+            {anciennes.length > 0 ? (
+              <ul className="stagger mb-4 divide-y rounded-lg border">
+                {anciennes.map((a) => (
+                  <li
+                    key={a.id}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm"
+                  >
+                    <span className="font-mono text-xs text-muted-foreground">{a.numero}</span>
+                    <span className="tabular-nums">{formatDate(a.traiteLe)}</span>
+                    <span className="font-medium">{VERDICT_LABELS[a.stcw.verdict]}</span>
+                    {a.stcw.details && (
+                      <span className="text-xs text-muted-foreground">— {a.stcw.details}</span>
+                    )}
+                    {a.examens.tension && (
+                      <span className="ml-auto text-xs text-muted-foreground">
+                        TA {a.examens.tension}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mb-4 text-sm text-muted-foreground">
+                Première visite d'aptitude pour ce marin.
               </p>
             )}
-          </>
+            <Field label="Antécédents médicaux" htmlFor="antecedents">
+              <textarea
+                id="antecedents"
+                value={v.antecedents ?? ""}
+                onChange={(e) => setV((s) => ({ ...s, antecedents: e.target.value }))}
+                className={textareaClass}
+                placeholder="Pathologies, traitements en cours, chirurgies, allergies…"
+              />
+            </Field>
+          </Panel>
         )}
-      </Panel>
 
-      {marin && (
-        <Panel
-          title={
-            <span className="inline-flex items-center gap-2">
-              <History className="size-4" /> Dossier médical & antécédents
-            </span>
-          }
-          description="Consultation des visites précédentes du marin (confidentiel, non imprimé sur le certificat)."
-        >
-          {anciennes.length > 0 ? (
-            <ul className="stagger mb-4 divide-y rounded-lg border">
-              {anciennes.map((a) => (
-                <li
-                  key={a.id}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-sm"
-                >
-                  <span className="font-mono text-xs text-muted-foreground">{a.numero}</span>
-                  <span className="tabular-nums">{formatDate(a.traiteLe)}</span>
-                  <span className="font-medium">{VERDICT_LABELS[a.stcw.verdict]}</span>
-                  {a.stcw.details && (
-                    <span className="text-xs text-muted-foreground">— {a.stcw.details}</span>
-                  )}
-                  {a.examens.tension && (
-                    <span className="ml-auto text-xs text-muted-foreground">
-                      TA {a.examens.tension}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mb-4 text-sm text-muted-foreground">
-              Première visite d'aptitude pour ce marin.
-            </p>
-          )}
-          <Field label="Antécédents médicaux" htmlFor="antecedents">
-            <textarea
-              id="antecedents"
-              value={v.antecedents ?? ""}
-              onChange={(e) => setV((s) => ({ ...s, antecedents: e.target.value }))}
-              className={textareaClass}
-              placeholder="Pathologies, traitements en cours, chirurgies, allergies…"
-            />
-          </Field>
-        </Panel>
-      )}
-
-      <div id="visite-clinique" className="scroll-mt-28">
-        <Panel
-          title="II. Examen médical / Medical examination"
-          description="Examens obligatoires — les constantes cliniques et l'IMC sont enregistrés ci-dessous."
-          className="rounded-none"
-        >
-          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            <Field
-              label="Taille"
-              htmlFor="ex-taille"
-              required
-              hint="Centimètres, par exemple 178"
-              error={tried && !v.examens.taille ? "Indiquez la taille." : undefined}
-            >
-              <input
-                {...ex("taille")}
-                inputMode="numeric"
-                placeholder="178 cm"
-                className={inputClass}
-              />
-            </Field>
-            <Field
-              label="Poids"
-              htmlFor="ex-poids"
-              required
-              hint="Kilogrammes, par exemple 72"
-              error={tried && !v.examens.poids ? "Indiquez le poids." : undefined}
-            >
-              <input
-                {...ex("poids")}
-                inputMode="decimal"
-                placeholder="72 kg"
-                className={inputClass}
-              />
-            </Field>
-            <div className="space-y-1.5">
-              <div className="text-sm font-medium">IMC</div>
-              <div
-                className="flex h-10 items-center gap-2 rounded-md bg-muted px-3 text-sm"
-                aria-live="polite"
-              >
-                {bmi ? (
-                  <>
-                    <span className="font-semibold tabular-nums">
-                      {bmi.valeur.toLocaleString("fr-FR")}
-                    </span>
-                    <span className={cn("truncate text-xs", bmi.tone)}>{bmi.categorie}</span>
-                  </>
-                ) : (
-                  <span className="text-muted-foreground">—</span>
-                )}
-              </div>
-            </div>
-            <Field
-              label="Tension artérielle"
-              htmlFor="ex-tension"
-              required
-              hint="Format systolique / diastolique"
-              error={tried && !v.examens.tension ? "Indiquez la tension." : undefined}
-            >
-              <input {...ex("tension")} placeholder="12/8" className={inputClass} />
-            </Field>
-            <Field
-              label="Pouls"
-              htmlFor="ex-pouls"
-              required
-              hint="Battements par minute"
-              error={tried && !v.examens.pouls ? "Indiquez le pouls." : undefined}
-            >
-              <input
-                {...ex("pouls")}
-                inputMode="numeric"
-                placeholder="72 bpm"
-                className={inputClass}
-              />
-            </Field>
-            <Field label="ECG de repos" htmlFor="ex-ecg" className="sm:col-span-3 lg:col-span-5">
-              <input
-                {...ex("ecg")}
-                placeholder="Normal, rythme sinusal régulier"
-                className={inputClass}
-              />
-            </Field>
-          </div>
-        </Panel>
-      </div>
-
-      <div id="visite-aptitudes" className="scroll-mt-28">
-        <Panel
-          title={
-            <span className="inline-flex items-center gap-1.5">
-              Contrôles sensoriels et aptitudes / Fitness criteria <Aide terme="stcw" />
-            </span>
-          }
-          className="rounded-none"
-          description={
-            standard
-              ? "Examen standard appliqué : ajustez uniquement les anomalies (lunettes, Ishihara…)."
-              : "Section A-I/9 du Code STCW — normes minimales d'aptitude physique."
-          }
-          actions={
-            <Button type="button" size="sm" variant="secondary" onClick={examenStandard}>
-              <Sparkles /> Examen standard sans anomalie
-            </Button>
-          }
-        >
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Bloc icon={Eye} title="Vision">
-              <div className="mb-3 grid grid-cols-2 gap-3">
-                <Field label="Sans correction" htmlFor="ex-vision" hint="Ex. 10/10">
-                  <input {...ex("vision")} placeholder="10/10" className={inputClass} />
-                </Field>
-                <Field label="Avec correction" htmlFor="ex-visionCorrigee" hint="Ex. 10/10">
-                  <input {...ex("visionCorrigee")} placeholder="10/10" className={inputClass} />
-                </Field>
-              </div>
-              {questions(VISION)}
-            </Bloc>
-            <Bloc icon={Ear} title="Audition & communication">
-              <Field label="Résultat de l'audiométrie" htmlFor="ex-audition" className="mb-3">
-                <input {...ex("audition")} placeholder="Normale" className={inputClass} />
-              </Field>
-              {questions(AUDITION)}
-            </Bloc>
-            <Bloc icon={Palette} title="Perception des couleurs" aide="ishihara">
-              {questions(COULEURS)}
-              {v.stcw.couleurs && (
-                <Field
-                  label="Date du test d'Ishihara"
-                  htmlFor="dateTestCouleurs"
-                  className="mt-3 max-w-xs"
-                >
-                  <input
-                    id="dateTestCouleurs"
-                    type="date"
-                    value={v.stcw.dateTestCouleurs}
-                    onChange={(e) => st("dateTestCouleurs", e.target.value)}
-                    className={inputClass}
-                  />
-                </Field>
-              )}
-            </Bloc>
-            <Bloc icon={ShieldCheck} title="Identité, veille et état général">
-              {questions(APTITUDES.slice(1))}
-            </Bloc>
-          </div>
-        </Panel>
-      </div>
-
-      <div id="visite-observations" className="scroll-mt-28">
-        <Panel title="Observations">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Observations cliniques" htmlFor="ex-observations">
-              <textarea {...ex("observations")} className={textareaClass} />
-            </Field>
-            <Field label="Examens complémentaires" htmlFor="complementaires">
-              <textarea
-                id="complementaires"
-                value={v.complementaires}
-                onChange={(e) => setV((s) => ({ ...s, complementaires: e.target.value }))}
-                className={textareaClass}
-                placeholder="Glycémie, NFS, ECG…"
-              />
-            </Field>
-            <Field label="Recommandations" htmlFor="recommandations">
-              <textarea
-                id="recommandations"
-                value={v.recommandations}
-                onChange={(e) => setV((s) => ({ ...s, recommandations: e.target.value }))}
-                className={textareaClass}
-              />
-            </Field>
-          </div>
-        </Panel>
-      </div>
-
-      <div id="visite-decision" className="scroll-mt-28">
-        <Panel
-          title={
-            <span className="inline-flex items-center gap-1.5">
-              III. Décision médicale / Medical decision <Aide terme="aptitude" />
-            </span>
-          }
-          description={
-            canSign
-              ? "Le verdict, les restrictions et la signature officielle sont réservés au médecin agréé."
-              : "Brouillon médical : seul le médecin du travail peut statuer sur l'aptitude, les restrictions et signer le certificat."
-          }
-        >
-          <div
-            className="grid grid-cols-2 gap-2 lg:grid-cols-4"
-            role="radiogroup"
-            aria-label="Verdict d'aptitude"
+        <div id="visite-clinique" className="scroll-mt-28">
+          <Panel
+            title="II. Examen médical / Medical examination"
+            description="Examens obligatoires — les constantes cliniques et l'IMC sont enregistrés ci-dessous."
+            className="rounded-none"
           >
-            {VERDICTS.map((o) => (
-              <button
-                key={o.v}
-                type="button"
-                role="radio"
-                aria-checked={v.stcw.verdict === o.v}
-                disabled={!canSign}
-                onClick={() => st("verdict", o.v)}
-                className={cn(
-                  "rounded-lg border-2 px-3 py-2.5 text-left transition-colors",
-                  v.stcw.verdict === o.v
-                    ? o.on
-                    : "border-border text-muted-foreground hover:border-input",
-                  tried && !v.stcw.verdict && "border-destructive/50",
-                  !canSign && "cursor-not-allowed opacity-60",
-                )}
-              >
-                <span className="block font-display text-sm font-bold">{o.label}</span>
-                <span className="block text-xs">{o.hint}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            <div className="sm:col-span-3">
+            <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
               <Field
-                label={inapte ? "Motif de l'inaptitude" : "Restrictions / précisions"}
-                htmlFor="details"
+                label="Taille"
+                htmlFor="ex-taille"
+                required
+                hint="Centimètres, par exemple 178"
+                error={tried && !v.examens.taille ? "Indiquez la taille." : undefined}
               >
-                <textarea
-                  id="details"
-                  value={v.stcw.details}
-                  disabled={!canSign}
-                  onChange={(e) => st("details", e.target.value)}
-                  className={cn(textareaClass, !canSign && "cursor-not-allowed opacity-70")}
+                <input
+                  {...ex("taille")}
+                  inputMode="numeric"
+                  placeholder="178 cm"
+                  className={inputClass}
                 />
               </Field>
-              {v.stcw.verdict === "apte_restrictions" && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {RESTRICTIONS.map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      disabled={!canSign}
-                      onClick={() => addRestriction(r)}
-                      className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:border-gold hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <Plus className="size-3" /> {r}
-                    </button>
-                  ))}
+              <Field
+                label="Poids"
+                htmlFor="ex-poids"
+                required
+                hint="Kilogrammes, par exemple 72"
+                error={tried && !v.examens.poids ? "Indiquez le poids." : undefined}
+              >
+                <input
+                  {...ex("poids")}
+                  inputMode="decimal"
+                  placeholder="72 kg"
+                  className={inputClass}
+                />
+              </Field>
+              <div className="space-y-1.5">
+                <div className="text-sm font-medium">IMC</div>
+                <div
+                  className="flex h-10 items-center gap-2 rounded-md bg-muted px-3 text-sm"
+                  aria-live="polite"
+                >
+                  {bmi ? (
+                    <>
+                      <span className="font-semibold tabular-nums">
+                        {bmi.valeur.toLocaleString("fr-FR")}
+                      </span>
+                      <span className={cn("truncate text-xs", bmi.tone)}>{bmi.categorie}</span>
+                    </>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
                 </div>
+              </div>
+              <Field
+                label="Tension artérielle"
+                htmlFor="ex-tension"
+                required
+                hint="Format systolique / diastolique"
+                error={tried && !v.examens.tension ? "Indiquez la tension." : undefined}
+              >
+                <input {...ex("tension")} placeholder="12/8" className={inputClass} />
+              </Field>
+              <Field
+                label="Pouls"
+                htmlFor="ex-pouls"
+                required
+                hint="Battements par minute"
+                error={tried && !v.examens.pouls ? "Indiquez le pouls." : undefined}
+              >
+                <input
+                  {...ex("pouls")}
+                  inputMode="numeric"
+                  placeholder="72 bpm"
+                  className={inputClass}
+                />
+              </Field>
+              <Field label="ECG de repos" htmlFor="ex-ecg" className="sm:col-span-3 lg:col-span-5">
+                <input
+                  {...ex("ecg")}
+                  placeholder="Normal, rythme sinusal régulier"
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+          </Panel>
+        </div>
+
+        <div id="visite-aptitudes" className="scroll-mt-28">
+          <Panel
+            title={
+              <span className="inline-flex items-center gap-1.5">
+                Contrôles sensoriels et aptitudes / Fitness criteria <Aide terme="stcw" />
+              </span>
+            }
+            className="rounded-none"
+            description={
+              standard
+                ? "Examen standard appliqué : ajustez uniquement les anomalies (lunettes, Ishihara…)."
+                : "Section A-I/9 du Code STCW — normes minimales d'aptitude physique."
+            }
+            actions={
+              <Button type="button" size="sm" variant="secondary" onClick={examenStandard}>
+                <Sparkles /> Examen standard sans anomalie
+              </Button>
+            }
+          >
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Bloc icon={Eye} title="Vision">
+                <div className="mb-3 grid grid-cols-2 gap-3">
+                  <Field label="Sans correction" htmlFor="ex-vision" hint="Ex. 10/10">
+                    <input {...ex("vision")} placeholder="10/10" className={inputClass} />
+                  </Field>
+                  <Field label="Avec correction" htmlFor="ex-visionCorrigee" hint="Ex. 10/10">
+                    <input {...ex("visionCorrigee")} placeholder="10/10" className={inputClass} />
+                  </Field>
+                </div>
+                {questions(VISION)}
+              </Bloc>
+              <Bloc icon={Ear} title="Audition & communication">
+                <Field label="Résultat de l'audiométrie" htmlFor="ex-audition" className="mb-3">
+                  <input {...ex("audition")} placeholder="Normale" className={inputClass} />
+                </Field>
+                {questions(AUDITION)}
+              </Bloc>
+              <Bloc icon={Palette} title="Perception des couleurs" aide="ishihara">
+                {questions(COULEURS)}
+                {v.stcw.couleurs && (
+                  <Field
+                    label="Date du test d'Ishihara"
+                    htmlFor="dateTestCouleurs"
+                    className="mt-3 max-w-xs"
+                  >
+                    <input
+                      id="dateTestCouleurs"
+                      type="date"
+                      value={v.stcw.dateTestCouleurs}
+                      onChange={(e) => st("dateTestCouleurs", e.target.value)}
+                      className={inputClass}
+                    />
+                  </Field>
+                )}
+              </Bloc>
+              <Bloc icon={ShieldCheck} title="Identité, veille et état général">
+                {questions(APTITUDES.slice(1))}
+              </Bloc>
+            </div>
+          </Panel>
+        </div>
+
+        <div id="visite-observations" className="scroll-mt-28">
+          <Panel title="Observations">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Observations cliniques" htmlFor="ex-observations">
+                <textarea {...ex("observations")} className={textareaClass} />
+              </Field>
+              <Field label="Examens complémentaires" htmlFor="complementaires">
+                <textarea
+                  id="complementaires"
+                  value={v.complementaires}
+                  onChange={(e) => setV((s) => ({ ...s, complementaires: e.target.value }))}
+                  className={textareaClass}
+                  placeholder="Glycémie, NFS, ECG…"
+                />
+              </Field>
+              <Field label="Recommandations" htmlFor="recommandations">
+                <textarea
+                  id="recommandations"
+                  value={v.recommandations}
+                  onChange={(e) => setV((s) => ({ ...s, recommandations: e.target.value }))}
+                  className={textareaClass}
+                />
+              </Field>
+            </div>
+          </Panel>
+        </div>
+
+        <div id="visite-decision" className="scroll-mt-28">
+          <Panel
+            title={
+              <span className="inline-flex items-center gap-1.5">
+                III. Décision médicale / Medical decision <Aide terme="aptitude" />
+              </span>
+            }
+            description={
+              canSign
+                ? "Le verdict, les restrictions et la signature officielle sont réservés au médecin agréé."
+                : "Brouillon médical : seul le médecin du travail peut statuer sur l'aptitude, les restrictions et signer le certificat."
+            }
+          >
+            <div
+              className="grid grid-cols-2 gap-2 lg:grid-cols-4"
+              role="radiogroup"
+              aria-label="Verdict d'aptitude"
+            >
+              {VERDICTS.map((o) => (
+                <button
+                  key={o.v}
+                  type="button"
+                  role="radio"
+                  aria-checked={v.stcw.verdict === o.v}
+                  disabled={!canSign}
+                  onClick={() => st("verdict", o.v)}
+                  className={cn(
+                    "rounded-lg border-2 px-3 py-2.5 text-left transition-colors",
+                    v.stcw.verdict === o.v
+                      ? o.on
+                      : "border-border text-muted-foreground hover:border-input",
+                    tried && !v.stcw.verdict && "border-destructive/50",
+                    !canSign && "cursor-not-allowed opacity-60",
+                  )}
+                >
+                  <span className="block font-display text-sm font-bold">{o.label}</span>
+                  <span className="block text-xs">{o.hint}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-3">
+                <Field
+                  label={inapte ? "Motif de l'inaptitude" : "Restrictions / précisions"}
+                  htmlFor="details"
+                >
+                  <textarea
+                    id="details"
+                    value={v.stcw.details}
+                    disabled={!canSign}
+                    onChange={(e) => st("details", e.target.value)}
+                    className={cn(textareaClass, !canSign && "cursor-not-allowed opacity-70")}
+                  />
+                </Field>
+                {v.stcw.verdict === "apte_restrictions" && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {RESTRICTIONS.map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        disabled={!canSign}
+                        onClick={() => addRestriction(r)}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:border-gold hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <Plus className="size-3" /> {r}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {!inapte && (
+                <>
+                  <Field label="Date de délivrance" htmlFor="dateDelivrance">
+                    <input
+                      id="dateDelivrance"
+                      type="date"
+                      value={v.stcw.dateDelivrance}
+                      disabled={!canSign}
+                      onChange={(e) =>
+                        setV((s) => ({
+                          ...s,
+                          stcw: {
+                            ...s.stcw,
+                            dateDelivrance: e.target.value,
+                            validJusquau: e.target.value
+                              ? addYears(e.target.value, mineur ? 1 : 2)
+                              : s.stcw.validJusquau,
+                          },
+                        }))
+                      }
+                      className={cn(inputClass, !canSign && "cursor-not-allowed opacity-70")}
+                    />
+                  </Field>
+                  <Field
+                    label="Échéance"
+                    htmlFor="validJusquau"
+                    hint={`Calculée automatiquement : ${mineur ? "1 an (mineur)" : "2 ans maximum"}`}
+                  >
+                    <input
+                      id="validJusquau"
+                      type="date"
+                      value={v.stcw.validJusquau}
+                      disabled={!canSign}
+                      onChange={(e) => st("validJusquau", e.target.value)}
+                      className={cn(inputClass, !canSign && "cursor-not-allowed opacity-70")}
+                    />
+                  </Field>
+                </>
               )}
             </div>
-            {!inapte && (
-              <>
-                <Field label="Date de délivrance" htmlFor="dateDelivrance">
-                  <input
-                    id="dateDelivrance"
-                    type="date"
-                    value={v.stcw.dateDelivrance}
-                    disabled={!canSign}
-                    onChange={(e) =>
-                      setV((s) => ({
-                        ...s,
-                        stcw: {
-                          ...s.stcw,
-                          dateDelivrance: e.target.value,
-                          validJusquau: e.target.value
-                            ? addYears(e.target.value, mineur ? 1 : 2)
-                            : s.stcw.validJusquau,
-                        },
-                      }))
-                    }
-                    className={cn(inputClass, !canSign && "cursor-not-allowed opacity-70")}
-                  />
-                </Field>
-                <Field
-                  label="Échéance"
-                  htmlFor="validJusquau"
-                  hint={`Calculée automatiquement : ${mineur ? "1 an (mineur)" : "2 ans maximum"}`}
-                >
-                  <input
-                    id="validJusquau"
-                    type="date"
-                    value={v.stcw.validJusquau}
-                    disabled={!canSign}
-                    onChange={(e) => st("validJusquau", e.target.value)}
-                    className={cn(inputClass, !canSign && "cursor-not-allowed opacity-70")}
-                  />
-                </Field>
-              </>
-            )}
-          </div>
-        </Panel>
-      </div>
+          </Panel>
+        </div>
       </div>
 
       <div className="sticky bottom-0 flex flex-col gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur sm:flex-row sm:items-center">
