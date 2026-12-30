@@ -130,7 +130,7 @@ function exemples(): Etat {
   const dans = (j: number) => new Date(Date.now() + j * 86_400_000).toISOString().slice(0, 10);
   return {
     medecins: [
-      { id: 1, numero: "AGM-2024-0007", nom: "MOUGOULA", prenom: "Christian", nomAffiche: "Dr MOUGOULA Christian", onmg: "0981-GAB", structure: "CMGM-OWE", agreeLe: "2024-03-15", expireLe: "2027-03-15", username: "mdt", historique: [{ date: "2024-03-15T10:00:00.000Z", action: "Assermentation initiale", par: "Directeur des Gens de Mer" }] },
+      { id: 1, numero: "AGM-2024-0007", nom: "MOUGOULA", prenom: "Christian", nomAffiche: "Dr MOUGOULA Christian", onmg: "0981-GAB", structure: "CMGM-OWE", agreeLe: "2024-03-15", expireLe: "2027-03-15", username: "medecin_gm", historique: [{ date: "2024-03-15T10:00:00.000Z", action: "Assermentation initiale", par: "Directeur des Gens de Mer" }] },
       { id: 2, numero: "AGM-2023-0003", nom: "KONGO", prenom: "A.", nomAffiche: "Dr KONGO A.", onmg: "0754-GAB", structure: "CLI-POG", agreeLe: ajouterAns(dans(45), -3), expireLe: dans(45), historique: [{ date: ajouterAns(dans(45), -3) + "T10:00:00.000Z", action: "Assermentation initiale", par: "Directeur des Gens de Mer" }] },
     ],
     demandes: [

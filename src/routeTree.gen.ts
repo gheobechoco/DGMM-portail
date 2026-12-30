@@ -16,6 +16,7 @@ import { Route as ReglementationRouteImport } from './routes/reglementation'
 import { Route as SuiviDemandeRouteImport } from './routes/suivi-demande'
 import { Route as ArmateurIndexRouteImport } from './routes/armateur/index'
 import { Route as ArmateurContratsRouteImport } from './routes/armateur/contrats'
+import { Route as ArmateurStatistiquesRouteImport } from './routes/armateur/statistiques'
 import { Route as EspaceIndexRouteImport } from './routes/espace/index'
 import { Route as EspaceAlertesRouteImport } from './routes/espace/alertes'
 import { Route as EspaceAuditRouteImport } from './routes/espace/audit'
@@ -83,6 +84,11 @@ const ArmateurIndexRoute = ArmateurIndexRouteImport.update({
 const ArmateurContratsRoute = ArmateurContratsRouteImport.update({
   id: '/armateur/contrats',
   path: '/armateur/contrats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArmateurStatistiquesRoute = ArmateurStatistiquesRouteImport.update({
+  id: '/armateur/statistiques',
+  path: '/armateur/statistiques',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EspaceIndexRoute = EspaceIndexRouteImport.update({
@@ -258,6 +264,7 @@ export interface FileRoutesByFullPath {
   '/reglementation': typeof ReglementationRoute
   '/suivi-demande': typeof SuiviDemandeRoute
   '/armateur/contrats': typeof ArmateurContratsRoute
+  '/armateur/statistiques': typeof ArmateurStatistiquesRoute
   '/espace/alertes': typeof EspaceAlertesRoute
   '/espace/audit': typeof EspaceAuditRoute
   '/espace/contrats': typeof EspaceContratsRoute
@@ -299,6 +306,7 @@ export interface FileRoutesByTo {
   '/reglementation': typeof ReglementationRoute
   '/suivi-demande': typeof SuiviDemandeRoute
   '/armateur/contrats': typeof ArmateurContratsRoute
+  '/armateur/statistiques': typeof ArmateurStatistiquesRoute
   '/espace/alertes': typeof EspaceAlertesRoute
   '/espace/audit': typeof EspaceAuditRoute
   '/espace/contrats': typeof EspaceContratsRoute
@@ -342,6 +350,7 @@ export interface FileRoutesById {
   '/reglementation': typeof ReglementationRoute
   '/suivi-demande': typeof SuiviDemandeRoute
   '/armateur/contrats': typeof ArmateurContratsRoute
+  '/armateur/statistiques': typeof ArmateurStatistiquesRoute
   '/espace/alertes': typeof EspaceAlertesRoute
   '/espace/audit': typeof EspaceAuditRoute
   '/espace/contrats': typeof EspaceContratsRoute
@@ -386,6 +395,7 @@ export interface FileRouteTypes {
     | '/reglementation'
     | '/suivi-demande'
     | '/armateur/contrats'
+    | '/armateur/statistiques'
     | '/espace/alertes'
     | '/espace/audit'
     | '/espace/contrats'
@@ -427,6 +437,7 @@ export interface FileRouteTypes {
     | '/reglementation'
     | '/suivi-demande'
     | '/armateur/contrats'
+    | '/armateur/statistiques'
     | '/espace/alertes'
     | '/espace/audit'
     | '/espace/contrats'
@@ -469,6 +480,7 @@ export interface FileRouteTypes {
     | '/reglementation'
     | '/suivi-demande'
     | '/armateur/contrats'
+    | '/armateur/statistiques'
     | '/espace/alertes'
     | '/espace/audit'
     | '/espace/contrats'
@@ -512,6 +524,7 @@ export interface RootRouteChildren {
   ReglementationRoute: typeof ReglementationRoute
   SuiviDemandeRoute: typeof SuiviDemandeRoute
   ArmateurContratsRoute: typeof ArmateurContratsRoute
+  ArmateurStatistiquesRoute: typeof ArmateurStatistiquesRoute
   InscriptionArmateurRoute: typeof InscriptionArmateurRoute
   InscriptionMarinRoute: typeof InscriptionMarinRoute
   InscriptionMedecinRoute: typeof InscriptionMedecinRoute
@@ -576,6 +589,13 @@ declare module '@tanstack/react-router' {
       path: '/armateur/contrats'
       fullPath: '/armateur/contrats'
       preLoaderRoute: typeof ArmateurContratsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/armateur/statistiques': {
+      id: '/armateur/statistiques'
+      path: '/armateur/statistiques'
+      fullPath: '/armateur/statistiques'
+      preLoaderRoute: typeof ArmateurStatistiquesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/espace/': {
@@ -870,6 +890,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReglementationRoute: ReglementationRoute,
   SuiviDemandeRoute: SuiviDemandeRoute,
   ArmateurContratsRoute: ArmateurContratsRoute,
+  ArmateurStatistiquesRoute: ArmateurStatistiquesRoute,
   InscriptionArmateurRoute: InscriptionArmateurRoute,
   InscriptionMarinRoute: InscriptionMarinRoute,
   InscriptionMedecinRoute: InscriptionMedecinRoute,

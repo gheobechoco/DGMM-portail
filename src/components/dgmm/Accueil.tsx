@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { Anchor, ArrowRight, Building2, ClipboardCheck, FolderArchive, LayoutDashboard, Scale, Settings2, ShieldCheck, Siren, Stethoscope, Users } from "lucide-react";
+import { Anchor, ArrowLeft, ArrowRight, Building2, ClipboardCheck, FolderArchive, LayoutDashboard, Scale, Settings2, ShieldCheck, Siren, Stethoscope, Users } from "lucide-react";
 import type { Role } from "@/lib/dgmm/rules";
 import { DgmmLogo, SceauFiligrane } from "@/components/dgmm/Logo";
 import { appliquerPrefs } from "@/lib/dgmm/prefs";
@@ -49,22 +49,22 @@ export const DEPARTEMENTS: { id: IdDepartement; nom: string; texte: string; icon
   {
     id: "dgm", nom: "Direction des Gens de Mer", texte: "Enrôlement, visa régalien, fascicules, équipages, pilotage national et administration du portail.", icon: LayoutDashboard, fond: FONDS.gestion, logo: true,
     comptes: [
-      { role: "directeur_gm", titre: "Directeur des Gens de Mer", username: "marin", mission: "Visa régalien, fascicules, assermentation des médecins, pilotage national.", icon: LayoutDashboard },
-      { role: "rh_marine", titre: "Agent DGMM — RH Marine", username: "archivagehospit", mission: "Pré-inscriptions, dossiers des marins, équipages, visa des navires, instruction des agréments.", icon: FolderArchive },
-      { role: "admin_systeme", titre: "Administrateur système", username: "admin", mission: "Maintenance, sauvegardes et habillage du portail ; consulte les dossiers sans pouvoir de décision.", icon: Settings2 },
+      { role: "directeur_gm", titre: "Directeur des Gens de Mer", username: "directeur_gm", mission: "Visa régalien, fascicules, assermentation des médecins, pilotage national.", icon: LayoutDashboard },
+      { role: "rh_marine", titre: "Agent DGMM — RH Marine", username: "agent_rh", mission: "Pré-inscriptions, dossiers des marins, équipages, visa des navires, instruction des agréments.", icon: FolderArchive },
+      { role: "admin_systeme", titre: "Administrateur système", username: "administrateur_systeme", mission: "Maintenance, sauvegardes et habillage du portail ; consulte les dossiers sans pouvoir de décision.", icon: Settings2 },
     ],
   },
   {
     id: "sante", nom: "Service de santé des gens de mer", texte: "Visites d'aptitude STCW et certificats médicaux.", icon: Stethoscope, fond: FONDS.medical,
     comptes: [
-      { role: "medecin", titre: "Médecin des gens de mer", username: "mdt", mission: "Examen clinique, décision d'aptitude et signature du certificat.", icon: Stethoscope },
-      { role: "gestionnaire_medical", titre: "Gestionnaire médical", username: "kongoa", mission: "Accueil, file du jour, mesures de base ; ne signe pas.", icon: ShieldCheck },
+      { role: "medecin", titre: "Médecin des gens de mer", username: "medecin_gm", mission: "Examen clinique, décision d'aptitude et signature du certificat.", icon: Stethoscope },
+      { role: "gestionnaire_medical", titre: "Gestionnaire médical", username: "gestionnaire_medical", mission: "Accueil, file du jour, mesures de base ; ne signe pas.", icon: ShieldCheck },
     ],
   },
   {
     id: "inspection", nom: "Inspection maritime et sécurité de la navigation", texte: "Un seul inspecteur : navires et certificats, contrats d'engagement et alertes des marins.", icon: ClipboardCheck, fond: FOND_INSPECTION,
     comptes: [
-      { role: "inspecteur_securite", titre: "Inspecteur de la sécurité des navires", username: "securite", mission: "Inspection à bord et certificats de sécurité, validation des contrats d'engagement, traitement des alertes des marins.", icon: ClipboardCheck },
+      { role: "inspecteur_securite", titre: "Inspecteur de la sécurité des navires", username: "inspecteur_securite", mission: "Inspection à bord et certificats de sécurité, validation des contrats d'engagement, traitement des alertes des marins.", icon: ClipboardCheck },
     ],
   },
 ];
@@ -362,6 +362,14 @@ export function EcranConnexion({
           opacite={0.05}
         />
         <Tricolor className="lg:hidden" />
+        <div className="absolute left-4 top-4 z-20 lg:hidden">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-md border bg-card px-3 py-2 text-sm font-semibold text-primary shadow-card"
+          >
+            <ArrowLeft className="size-4" /> Retour
+          </Link>
+        </div>
         <div className="flex flex-1 justify-center px-5 py-10 sm:px-10 lg:items-center">
           <div className={cn("w-full", large ? "max-w-2xl" : "max-w-md")}>
             <div className="mb-6 flex flex-col items-center text-center lg:hidden">

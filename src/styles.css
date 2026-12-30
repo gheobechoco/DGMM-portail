@@ -217,6 +217,16 @@
   .print-sheet svg {
     shape-rendering: geometricPrecision;
   }
+  .livret-document {
+    width: 186mm !important;
+  }
+  .livret-page {
+    width: 186mm;
+    height: 267mm;
+  }
+  .livret-page:last-child {
+    break-after: auto;
+  }
 }
 
 /* ---------- Densité d'affichage : mode compact (agents au guichet) ---------- */

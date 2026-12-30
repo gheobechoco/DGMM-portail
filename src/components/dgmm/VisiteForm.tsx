@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Panel, inputClass, selectClass, textareaClass } from "@/components/dgmm/Page";
 import { MarinPhoto } from "@/components/dgmm/MarinBits";
 import { Aide, type Terme } from "@/components/dgmm/Aide";
+import { OfficialHeader } from "@/components/dgmm/OfficialHeader";
 import { ageFrom } from "@/lib/dgmm/rules";
 import {
   PRATICIENS,
@@ -541,8 +542,20 @@ export function VisiteForm({
   };
 
   return (
-    <form onSubmit={submit(false)} noValidate className="space-y-6">
-      <Panel title="Marin examiné">
+    <form
+      onSubmit={submit(false)}
+      noValidate
+      className="mx-auto max-w-5xl space-y-5 overflow-hidden border bg-card shadow-card"
+    >
+      <OfficialHeader
+        title="Certificat médical maritime / Certificate for service at sea"
+        subtitle="Convention STCW 1978 (modifiée), section A-I/9 · Convention du travail maritime 2006"
+      />
+      <div className="px-4 sm:px-6">
+      <Panel
+        title="I. Renseignements / Applicant particulars"
+        className="rounded-none"
+      >
         <div className="grid gap-4 sm:grid-cols-[auto_1fr_1fr] sm:items-end">
           <MarinPhoto m={marin} className="hidden size-14 rounded-lg sm:grid" initials={!!marin} />
           <Field
@@ -579,15 +592,52 @@ export function VisiteForm({
           </Field>
         </div>
         {marin && (
-          <p className="mt-3 text-xs text-muted-foreground">
-            {marin.profession} · {ageFrom(marin.dateNaissance) ?? "?"} ans ·{" "}
-            {marin.entreprise || "sans armateur"}
+          <>
+            <dl className="mt-4 grid border-l border-t border-border text-sm sm:grid-cols-2 lg:grid-cols-3">
+              <div className="border-b border-r border-border px-3 py-2">
+                <dt className="text-xs text-muted-foreground">Prénoms / First name</dt>
+                <dd className="font-semibold">{marin.prenom || "—"}</dd>
+              </div>
+              <div className="border-b border-r border-border px-3 py-2">
+                <dt className="text-xs text-muted-foreground">Nom / Name</dt>
+                <dd className="font-semibold">{marin.nom || "—"}</dd>
+              </div>
+              <div className="border-b border-r border-border px-3 py-2">
+                <dt className="text-xs text-muted-foreground">Fonction / Position</dt>
+                <dd className="font-semibold">{marin.profession || "—"}</dd>
+              </div>
+              <div className="border-b border-r border-border px-3 py-2">
+                <dt className="text-xs text-muted-foreground">Date de naissance / Date of birth</dt>
+                <dd className="font-semibold">{formatDate(marin.dateNaissance)}</dd>
+              </div>
+              <div className="border-b border-r border-border px-3 py-2">
+                <dt className="text-xs text-muted-foreground">Sexe / Sex</dt>
+                <dd className="font-semibold">{marin.sexe || "—"}</dd>
+              </div>
+              <div className="border-b border-r border-border px-3 py-2">
+                <dt className="text-xs text-muted-foreground">Nationalité / Nationality</dt>
+                <dd className="font-semibold">{marin.nationalite || "—"}</dd>
+              </div>
+              <div className="border-b border-r border-border px-3 py-2 lg:col-span-3">
+                <dt className="text-xs text-muted-foreground">
+                  Documents d'identité vérifiés / Identification checked at examination
+                </dt>
+                <dd className="mt-1">
+                  <OuiNonGroup
+                    name="identiteVerifiee"
+                    value={v.stcw.identiteVerifiee as OuiNon}
+                    onChange={(o) => st("identiteVerifiee", o)}
+                    invalid={tried && !v.stcw.identiteVerifiee}
+                  />
+                </dd>
+              </div>
+            </dl>
             {mineur && (
-              <span className="ml-2 font-semibold text-warning">
+              <p className="mt-3 text-xs font-semibold text-warning">
                 Marin mineur : validité maximale 1 an.
-              </span>
+              </p>
             )}
-          </p>
+          </>
         )}
       </Panel>
 
@@ -640,8 +690,9 @@ export function VisiteForm({
 
       <div id="visite-clinique" className="scroll-mt-28">
         <Panel
-          title="Examen clinique"
-          description="Constantes cliniques — l'IMC est calculé automatiquement."
+          title="II. Examen médical / Medical examination"
+          description="Examens obligatoires — les constantes cliniques et l'IMC sont enregistrés ci-dessous."
+          className="rounded-none"
         >
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-5">
             <Field
@@ -728,9 +779,10 @@ export function VisiteForm({
         <Panel
           title={
             <span className="inline-flex items-center gap-1.5">
-              Contrôles sensoriels et aptitudes <Aide terme="stcw" />
+              Contrôles sensoriels et aptitudes / Fitness criteria <Aide terme="stcw" />
             </span>
           }
+          className="rounded-none"
           description={
             standard
               ? "Examen standard appliqué : ajustez uniquement les anomalies (lunettes, Ishihara…)."
@@ -779,7 +831,7 @@ export function VisiteForm({
               )}
             </Bloc>
             <Bloc icon={ShieldCheck} title="Identité, veille et état général">
-              {questions(APTITUDES)}
+              {questions(APTITUDES.slice(1))}
             </Bloc>
           </div>
         </Panel>
@@ -816,7 +868,7 @@ export function VisiteForm({
         <Panel
           title={
             <span className="inline-flex items-center gap-1.5">
-              Décision d'aptitude & signature <Aide terme="aptitude" />
+              III. Décision médicale / Medical decision <Aide terme="aptitude" />
             </span>
           }
           description={
@@ -925,8 +977,9 @@ export function VisiteForm({
           </div>
         </Panel>
       </div>
+      </div>
 
-      <div className="sticky bottom-0 -mx-4 flex flex-col gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:flex-row sm:items-center sm:rounded-lg sm:border">
+      <div className="sticky bottom-0 flex flex-col gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur sm:flex-row sm:items-center">
         <div className="flex-1 text-xs">
           {tried && signErrors.length > 0 ? (
             <ul className="list-disc pl-4 text-destructive">

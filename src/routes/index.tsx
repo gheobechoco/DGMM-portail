@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import {
   Eye,
   EyeOff,
+  ArrowLeft,
   Lock,
   User,
   AlertCircle,
@@ -217,6 +218,14 @@ function LoginPage({ profil, role, compte, dep: depId }: { profil: "gestion" | "
           opacite={0.08}
         />
         <Tricolor className="lg:hidden" />
+        <div className="absolute left-4 top-4 z-20 lg:hidden">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 rounded-md border bg-card px-3 py-2 text-sm font-semibold text-primary shadow-card"
+          >
+            <ArrowLeft className="size-4" /> Retour
+          </Link>
+        </div>
         <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-10">
           <div className="w-full max-w-md">
             <div className="mb-8 flex flex-col items-center text-center lg:hidden">
@@ -246,7 +255,7 @@ function LoginPage({ profil, role, compte, dep: depId }: { profil: "gestion" | "
 
             <form onSubmit={submit} noValidate className="space-y-5">
               <div className="space-y-1.5">
-                <Label htmlFor="username">Nom d'utilisateur</Label>
+                <Label htmlFor="username">Identifiant professionnel</Label>
                 <div
                   className="field-dgmm flex h-11 items-center gap-2 rounded-md bg-card px-3"
                   data-invalid={touched && !username.trim()}
@@ -258,13 +267,16 @@ function LoginPage({ profil, role, compte, dep: depId }: { profil: "gestion" | "
                     autoComplete="username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="ex. marin"
+                    placeholder="ex. agent_rh"
                     className="h-full flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
                   />
                 </div>
                 {touched && !username.trim() && (
-                  <p className="text-xs text-destructive">Saisissez votre nom d'utilisateur.</p>
+                  <p className="text-xs text-destructive">Saisissez votre identifiant professionnel.</p>
                 )}
+                <p className="text-xs text-muted-foreground">
+                  Pour un marin, utilisez plutôt l'Espace Marin avec son NIP.
+                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -348,7 +360,7 @@ function LoginPage({ profil, role, compte, dep: depId }: { profil: "gestion" | "
                         </span>
                         {fonction && <span className="block text-[11px] text-muted-foreground">{fonction.mission}</span>}
                         <span className="block truncate font-mono text-[11px] text-muted-foreground">
-                          {a.username} · azerty
+                          {a.username} · {a.password}
                         </span>
                       </span>
                     </button>
