@@ -6,7 +6,6 @@ import { ArrowLeft, BookX } from "lucide-react";
 import { RequirePerm } from "@/components/dgmm/Guard";
 import { EmptyState } from "@/components/dgmm/Page";
 import { MarinPhoto } from "@/components/dgmm/MarinBits";
-import { DgmmLogo } from "@/components/dgmm/Logo";
 import { ExportButton } from "@/components/dgmm/Anim";
 import { station as stationRef } from "@/lib/dgmm/maritime";
 import {
@@ -24,6 +23,16 @@ export const Route = createFileRoute("/espace/livrets/$id")({
   component: () => <RequirePerm perm="marins">{() => <LivretMaritime />}</RequirePerm>,
 });
 
+function DrapeauGabonais({ className }: { className: string }) {
+  return (
+    <img
+      src="/drapeau-gabon-sceau-republique.png"
+      alt="Drapeau gabonais avec le sceau de la République"
+      className={className}
+    />
+  );
+}
+
 function LivretPage({
   page,
   children,
@@ -37,6 +46,19 @@ function LivretPage({
     <section
       className={`livret-page relative min-h-[267mm] break-after-page overflow-hidden bg-white text-[#1d2a38] ${className}`}
     >
+      {page > 1 && (
+        <header className="flex items-center gap-3 border-b border-slate-200 px-7 py-2">
+          <DrapeauGabonais className="h-[14mm] w-[21mm] object-cover" />
+          <div className="min-w-0">
+            <div className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#13294b]">
+              République Gabonaise
+            </div>
+            <div className="text-[9px] text-slate-500">
+              Direction Générale de la Marine Marchande · Livret professionnel maritime
+            </div>
+          </div>
+        </header>
+      )}
       {children}
       <div className="absolute bottom-3 left-0 right-0 text-center text-[9px] text-slate-500">
         Livret professionnel maritime gabonais · page {page}
@@ -122,26 +144,26 @@ function LivretMaritime() {
             <div className="bg-[#fcd116]" />
             <div className="bg-[#3772b9]" />
           </div>
-          <div className="mt-10 flex items-center gap-4 px-10">
-            <DgmmLogo className="size-20" habille={false} />
-            <div className="text-center">
-              <div className="text-sm font-bold uppercase tracking-[0.12em]">République Gabonaise</div>
+          <div className="mt-8 flex flex-col items-center px-10 text-center">
+            <DrapeauGabonais className="h-[25mm] w-[37mm] border border-slate-200 object-cover" />
+            <div className="mt-4">
+              <div className="text-sm font-bold uppercase tracking-[0.12em]">
+                République Gabonaise
+              </div>
               <div className="mt-1 text-xs italic">Union · Travail · Justice</div>
-              <div className="mt-2 text-xs font-semibold uppercase">
-                Ministère des Transports
-              </div>
-              <div className="text-xs">
-                Direction Générale de la Marine Marchande
-              </div>
+              <div className="mt-2 text-xs font-semibold uppercase">Ministère des Transports</div>
+              <div className="text-xs">Direction Générale de la Marine Marchande</div>
               <div className="text-xs">Service de l'Administration des Gens de Mer</div>
             </div>
           </div>
 
-          <div className="mt-16 w-[145mm] border-y-[3px] border-[#3772b9] py-7 text-center">
-            <div className="text-[13px] font-bold uppercase tracking-[0.18em]">
+          <div className="mt-12 w-[145mm] border-y-2 border-[#13294b] bg-slate-50 py-6 text-center">
+            <div className="text-[13px] font-bold uppercase tracking-[0.18em] text-[#13294b]">
               Livret professionnel maritime
             </div>
-            <div className="mt-2 text-xl font-bold uppercase">Seafarer's record book</div>
+            <div className="mt-2 text-xl font-bold uppercase text-[#3a75c4]">
+              Seafarer's record book
+            </div>
           </div>
 
           <div className="mt-10 grid w-[145mm] grid-cols-[52mm_1fr] border border-slate-400">
@@ -162,7 +184,9 @@ function LivretMaritime() {
                 <div className="font-semibold">{m.nationalite}</div>
               </div>
               <div className="col-span-2 px-4 py-3">
-                <div className="text-[9px] uppercase text-slate-500">N° du livret / Record book No.</div>
+                <div className="text-[9px] uppercase text-slate-500">
+                  N° du livret / Record book No.
+                </div>
                 <div className="font-mono text-2xl font-bold text-[#3772b9]">{m.livret}</div>
               </div>
             </div>
@@ -185,7 +209,8 @@ function LivretMaritime() {
           <div className="border-b-2 border-[#3772b9] px-7 py-5">
             <h2 className="text-base font-bold uppercase">I. Identification du titulaire</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Seafarer's particulars · les informations civiles figurent également sur les pièces d'identité.
+              Seafarer's particulars · les informations civiles figurent également sur les pièces
+              d'identité.
             </p>
           </div>
           <div className="grid grid-cols-[48mm_1fr] px-7 py-7">
@@ -225,7 +250,11 @@ function LivretMaritime() {
             <div>
               <div className="text-[9px] uppercase text-slate-500">Signature du titulaire</div>
               {m.signature ? (
-                <img src={m.signature} alt="Signature du marin" className="mt-2 h-16 max-w-[180px] object-contain" />
+                <img
+                  src={m.signature}
+                  alt="Signature du marin"
+                  className="mt-2 h-16 max-w-[180px] object-contain"
+                />
               ) : (
                 <div className="mt-2 h-16 border-b border-dashed border-slate-400" />
               )}
@@ -244,7 +273,8 @@ function LivretMaritime() {
               II. Brevets, diplômes, certificats et attestations
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Certificates and qualifications · toute qualification est rattachée au titre original présenté.
+              Certificates and qualifications · toute qualification est rattachée au titre original
+              présenté.
             </p>
           </div>
           <div className="px-7 py-5">
@@ -253,13 +283,24 @@ function LivretMaritime() {
                 <tr className="bg-slate-100">
                   <th className="border border-slate-400 px-2 py-2 text-left">Nature du titre</th>
                   <th className="border border-slate-400 px-2 py-2 text-left">N° / Référence</th>
-                  <th className="border border-slate-400 px-2 py-2 text-left">Date de délivrance</th>
-                  <th className="border border-slate-400 px-2 py-2 text-left">Autorité / établissement</th>
+                  <th className="border border-slate-400 px-2 py-2 text-left">
+                    Date de délivrance
+                  </th>
+                  <th className="border border-slate-400 px-2 py-2 text-left">
+                    Autorité / établissement
+                  </th>
                   <th className="border border-slate-400 px-2 py-2 text-left">Visa DGMM</th>
                 </tr>
               </thead>
               <tbody>
-                {["Diplôme / certificat STCW", "Attestation de formation", "Autre qualification maritime", "Autre qualification maritime", "Autre qualification maritime", "Autre qualification maritime"].map((title, i) => (
+                {[
+                  "Diplôme / certificat STCW",
+                  "Attestation de formation",
+                  "Autre qualification maritime",
+                  "Autre qualification maritime",
+                  "Autre qualification maritime",
+                  "Autre qualification maritime",
+                ].map((title, i) => (
                   <tr key={i} className="h-[24mm]">
                     <td className="border border-slate-400 px-2 align-top">
                       {i === 0 && m.documents.stcw ? m.documents.stcw : title}
@@ -277,7 +318,9 @@ function LivretMaritime() {
 
         <LivretPage page={4}>
           <div className="border-b-2 border-[#3772b9] px-7 py-5">
-            <h2 className="text-base font-bold uppercase">III. Engagements et mouvements du marin</h2>
+            <h2 className="text-base font-bold uppercase">
+              III. Engagements et mouvements du marin
+            </h2>
             <p className="mt-1 text-xs text-slate-500">
               Ship movements · engagements inscrits sur visa de l'autorité maritime.
             </p>
@@ -298,12 +341,21 @@ function LivretMaritime() {
                 {movementRows.map((e) => (
                   <tr key={e.id} className="h-[20mm]">
                     <td className="border border-slate-400 px-1 align-top">
-                      {e.navire && <><div className="font-semibold">{e.navire}</div><div>IMO {e.imo}</div></>}
+                      {e.navire && (
+                        <>
+                          <div className="font-semibold">{e.navire}</div>
+                          <div>IMO {e.imo}</div>
+                        </>
+                      )}
                     </td>
                     <td className="border border-slate-400 px-1 align-top">{e.armateur}</td>
                     <td className="border border-slate-400 px-1 align-top">{e.fonction}</td>
-                    <td className="border border-slate-400 px-1 align-top">{e.embarquement ? formatDate(e.embarquement) : ""}</td>
-                    <td className="border border-slate-400 px-1 align-top">{e.debarquement ? formatDate(e.debarquement) : ""}</td>
+                    <td className="border border-slate-400 px-1 align-top">
+                      {e.embarquement ? formatDate(e.embarquement) : ""}
+                    </td>
+                    <td className="border border-slate-400 px-1 align-top">
+                      {e.debarquement ? formatDate(e.debarquement) : ""}
+                    </td>
                     <td className="border border-slate-400 px-1 align-top">
                       {e.statut === "valide_dgmm" ? `${joursEmbarquement(e)} j` : ""}
                     </td>
@@ -327,7 +379,9 @@ function LivretMaritime() {
                 <tr className="bg-slate-100">
                   <th className="border border-slate-400 px-2 py-2 text-left">Date de l'examen</th>
                   <th className="border border-slate-400 px-2 py-2 text-left">Médecin agréé</th>
-                  <th className="border border-slate-400 px-2 py-2 text-left">Décision d'aptitude</th>
+                  <th className="border border-slate-400 px-2 py-2 text-left">
+                    Décision d'aptitude
+                  </th>
                   <th className="border border-slate-400 px-2 py-2 text-left">Restrictions</th>
                   <th className="border border-slate-400 px-2 py-2 text-left">Valable jusqu'au</th>
                   <th className="border border-slate-400 px-2 py-2 text-left">Visa / cachet</th>
@@ -341,11 +395,21 @@ function LivretMaritime() {
                       <td className="border border-slate-400 px-2 align-top">
                         {v ? formatDate(v.traiteLe) : ""}
                       </td>
-                      <td className="border border-slate-400 px-2 align-top">{v?.signataire ?? ""}</td>
                       <td className="border border-slate-400 px-2 align-top">
-                        {v ? (v.stcw.verdict === "apte" ? "Apte" : v.stcw.verdict === "apte_restrictions" ? "Apte avec restrictions" : "Inapte") : ""}
+                        {v?.signataire ?? ""}
                       </td>
-                      <td className="border border-slate-400 px-2 align-top">{v?.stcw.details ?? ""}</td>
+                      <td className="border border-slate-400 px-2 align-top">
+                        {v
+                          ? v.stcw.verdict === "apte"
+                            ? "Apte"
+                            : v.stcw.verdict === "apte_restrictions"
+                              ? "Apte avec restrictions"
+                              : "Inapte"
+                          : ""}
+                      </td>
+                      <td className="border border-slate-400 px-2 align-top">
+                        {v?.stcw.details ?? ""}
+                      </td>
                       <td className="border border-slate-400 px-2 align-top">
                         {v?.stcw.validJusquau ? formatDate(v.stcw.validJusquau) : ""}
                       </td>
@@ -367,7 +431,9 @@ function LivretMaritime() {
                 Pour le Directeur Général de la Marine Marchande
               </div>
               <div className="mt-8 border-b border-dashed border-slate-400" />
-              <div className="mt-1 font-semibold">{evt?.auteur ?? "Le Directeur des Gens de Mer"}</div>
+              <div className="mt-1 font-semibold">
+                {evt?.auteur ?? "Le Directeur des Gens de Mer"}
+              </div>
             </div>
           </div>
         </LivretPage>
