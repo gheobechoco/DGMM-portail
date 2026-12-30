@@ -10,6 +10,8 @@ import { SectionStatistiques, LienStatistiques } from "@/components/dgmm/Statist
 import { StatusPill } from "@/components/dgmm/Brand";
 import { Button } from "@/components/ui/button";
 import {
+  DOC_LABELS,
+  PIECES_VISA,
   delivrerLivret,
   eligibleLivret,
   fullName,
@@ -31,9 +33,7 @@ function Livrets({ auteur }: { auteur: string }) {
   const marins = useMarins();
   const visites = useVisites();
   const { aDelivrer, bloques, delivres } = useMemo(() => {
-    const sans = marins.filter(
-      (m) => !m.livret && m.validationAdmin === "validee" && m.validationMedicale === "validee",
-    );
+    const sans = marins.filter((m) => !m.livret);
     return {
       aDelivrer: sans.filter((m) => eligibleLivret(m, visites)),
       bloques: sans.filter((m) => !eligibleLivret(m, visites)),
@@ -48,7 +48,12 @@ function Livrets({ auteur }: { auteur: string }) {
         eyebrow="Titres maritimes"
         title="Fascicules de marin"
         aides={["visa", "seaService"]}
-        stats={<LienStatistiques theme="livrets" texte="Livrets prêts, dossiers à compléter et livrets délivrés" />}
+        stats={
+          <LienStatistiques
+            theme="livrets"
+            texte="Livrets prêts, dossiers à compléter et livrets délivrés"
+          />
+        }
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -90,7 +95,7 @@ function Livrets({ auteur }: { auteur: string }) {
 
         <Panel
           title="Dossiers à compléter"
-          description="Le dossier est validé, mais il manque une pièce ou le certificat médical est expiré."
+          description="Tous les marins sans livret sont affichés ici avec les étapes ou pièces encore manquantes."
           bodyClassName="p-0"
         >
           {bloques.length === 0 ? (
@@ -100,6 +105,34 @@ function Livrets({ auteur }: { auteur: string }) {
               {bloques.map((m) => {
                 const st = marinCertStatus(visites, m.id);
                 const miss = manquants(m);
+                const piecesVisaManquantes = PIECES_VISA.filter((piece) => !m.documents[piece]);
+                const originauxNonVerifies = (m.piecesEnLigne ?? []).filter(
+                  (piece) => !m.verificationPieces?.[piece]?.conforme,
+                );
+                const raisons = [
+                  m.validationAdmin !== "validee" &&
+                    (m.validationAdmin === "transmis_direction"
+                      ? "Visa administratif du Directeur des Gens de Mer en attente"
+                      : m.validationAdmin === "rejetee"
+                        ? "Validation administrative rejetée"
+                        : "Dossier à transmettre ou en attente de validation administrative"),
+                  m.validationMedicale !== "validee" &&
+                    (m.validationMedicale === "rejetee"
+                      ? "Validation médicale rejetée"
+                      : "Validation médicale en attente"),
+                  st !== "valide" &&
+                    st !== "expire_bientot" &&
+                    (st === "aucun"
+                      ? "Aucun certificat médical signé et valide"
+                      : "Certificat médical expiré"),
+                  m.validationAdmin !== "validee" &&
+                    piecesVisaManquantes.length > 0 &&
+                    `Pièces requises pour le visa : ${piecesVisaManquantes.map((piece) => DOC_LABELS[piece]).join(", ")}`,
+                  m.validationAdmin === "en_attente" &&
+                    originauxNonVerifies.length > 0 &&
+                    `Originaux papier à contrôler par l'agent : ${originauxNonVerifies.map((piece) => DOC_LABELS[piece]).join(", ")}`,
+                  miss.length > 0 && `Dossier incomplet : ${miss.join(", ")}`,
+                ].filter(Boolean) as string[];
                 return (
                   <li key={m.id}>
                     <Link
@@ -122,10 +155,12 @@ function Livrets({ auteur }: { auteur: string }) {
                           />
                         )}
                       </div>
-                      {miss.length > 0 && (
-                        <div className="mt-0.5 truncate text-xs text-muted-foreground">
-                          Manque : {miss.join(", ")}
-                        </div>
+                      {raisons.length > 0 && (
+                        <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+                          {raisons.map((raison) => (
+                            <li key={raison}>À faire : {raison}.</li>
+                          ))}
+                        </ul>
                       )}
                     </Link>
                   </li>

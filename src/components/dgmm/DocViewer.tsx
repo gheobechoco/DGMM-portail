@@ -9,13 +9,22 @@ export function DocViewer({
   value,
   open,
   onOpenChange,
+  apercu,
 }: {
   titre: string;
   value: string | undefined;
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  apercu?: { nom: string; url: string; type: string } | undefined;
 }) {
-  const d = parseDoc(value);
+  const d = apercu
+    ? {
+        nom: apercu.nom,
+        url: apercu.url,
+        image: apercu.type.startsWith("image/"),
+        pdf: apercu.type === "application/pdf",
+      }
+    : parseDoc(value);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex h-[90vh] max-w-5xl flex-col gap-3 p-4 sm:p-5">
